@@ -578,6 +578,21 @@ class AdvancedFeatures {
             return;
         }
         
+        // Check for duplicate submissions (same user, product, and message within last 30 seconds)
+        $quotes = get_option('b2b_quote_requests', []);
+        $current_time = current_time('mysql');
+        $recent_time = date('Y-m-d H:i:s', strtotime('-30 seconds'));
+        
+        foreach (array_reverse($quotes) as $existing_quote) {
+            if ($existing_quote['user_id'] == $user_id && 
+                $existing_quote['product_id'] == $product_id && 
+                $existing_quote['message'] == $message &&
+                $existing_quote['date'] > $recent_time) {
+                wp_send_json_error(esc_html__('Duplicate submission detected. Please wait before submitting again.', 'b2b-commerce'));
+                return;
+            }
+        }
+        
         // Save quote request
         $quote_data = [
             'product_id' => $product_id,
@@ -586,10 +601,9 @@ class AdvancedFeatures {
             'user_id' => $user_id,
             'user_email' => $email,
             'status' => 'pending',
-            'date' => current_time('mysql')
+            'date' => $current_time
         ];
         
-        $quotes = get_option('b2b_quote_requests', []);
         $quotes[] = $quote_data;
         update_option('b2b_quote_requests', $quotes);
         
@@ -639,17 +653,31 @@ class AdvancedFeatures {
             return;
         }
         
+        // Check for duplicate submissions (same user, product, and message within last 30 seconds)
+        $inquiries = get_option('b2b_product_inquiries', []);
+        $current_time = current_time('mysql');
+        $recent_time = date('Y-m-d H:i:s', strtotime('-30 seconds'));
+        
+        foreach (array_reverse($inquiries) as $existing_inquiry) {
+            if ($existing_inquiry['user_id'] == $user_id && 
+                $existing_inquiry['product_id'] == $product_id && 
+                $existing_inquiry['message'] == $message &&
+                $existing_inquiry['date'] > $recent_time) {
+                wp_send_json_error(esc_html__('Duplicate submission detected. Please wait before submitting again.', 'b2b-commerce'));
+                return;
+            }
+        }
+        
         // Save inquiry to database
         $inquiry_data = [
             'product_id' => $product_id,
             'email' => $email,
             'message' => $message,
             'status' => 'pending',
-            'date' => current_time('mysql'),
+            'date' => $current_time,
             'user_id' => $user_id
         ];
         
-        $inquiries = get_option('b2b_product_inquiries', []);
         $inquiries[] = $inquiry_data;
         update_option('b2b_product_inquiries', $inquiries);
         

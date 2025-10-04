@@ -123,8 +123,24 @@ register_activation_hook( __FILE__, function() {
             B2B\UserManager::add_roles();
         }
         
-        // Auto-create essential B2B pages
-        create_b2b_pages();
+    // Auto-create essential B2B pages
+    create_b2b_pages();
+    
+    // Update existing user capabilities immediately
+    if ( class_exists( 'B2B\\UserManager' ) ) {
+        B2B\UserManager::update_existing_user_capabilities();
+    }
+    
+    // Force update capabilities for all B2B users
+    $b2b_roles = ['b2b_customer', 'wholesale_customer', 'distributor', 'retailer'];
+    foreach ($b2b_roles as $role) {
+        $users = get_users(['role' => $role]);
+        foreach ($users as $user) {
+            $user_obj = new WP_User($user->ID);
+            $user_obj->add_cap('b2b_manage_quotes');
+            $user_obj->add_cap('b2b_manage_inquiries');
+        }
+    }
         
     } catch ( Exception $e ) {
         // Activation error handled silently
@@ -207,6 +223,9 @@ function create_b2b_pages() {
     
     // Add admin notice about created pages
     add_option('b2b_pages_created_notice', true);
+    
+    // Add capability update notice
+    add_option('b2b_capabilities_updated_notice', true);
     
     // Try to add B2B Registration to main menu
     add_b2b_registration_to_menu();
@@ -1012,7 +1031,7 @@ add_action('wp_ajax_nopriv_b2b_calculate_bulk_price', function() {
 
 // AJAX handler for quote updates
 add_action('wp_ajax_b2b_update_quote_ajax', function() {
-    if (!current_user_can('manage_options')) {
+    if (!current_user_can('manage_options') && !current_user_can('b2b_manage_quotes')) {
         wp_send_json_error(esc_html__('Unauthorized', 'b2b-commerce'));
     }
     
@@ -1039,6 +1058,33 @@ add_action('wp_ajax_b2b_update_quote_ajax', function() {
     
     $result = update_option('b2b_quote_requests', $quotes);
     
+    // Send email notification to customer
+    if ($result && !empty($quotes[$index]['user_email'])) {
+        $customer_email = $quotes[$index]['user_email'];
+        $product = wc_get_product($quotes[$index]['product_id']);
+        $product_name = $product ? $product->get_name() : 'Product';
+        
+        if ($status === 'approved') {
+            $subject = esc_html__('Your Quote Request Has Been Approved', 'b2b-commerce');
+            $message = sprintf(
+                esc_html__('Great news! Your quote request for %s (Quantity: %d) has been approved. You can now proceed with your order.', 'b2b-commerce'),
+                $product_name,
+                $quotes[$index]['quantity']
+            );
+        } elseif ($status === 'declined') {
+            $subject = esc_html__('Your Quote Request Has Been Declined', 'b2b-commerce');
+            $message = sprintf(
+                esc_html__('We regret to inform you that your quote request for %s (Quantity: %d) has been declined. Please contact us for more information.', 'b2b-commerce'),
+                $product_name,
+                $quotes[$index]['quantity']
+            );
+        }
+        
+        if (isset($subject) && isset($message)) {
+            wp_mail($customer_email, $subject, $message);
+        }
+    }
+    
     if ($result) {
         wp_send_json_success([
             'message' => esc_html__('Quote updated successfully', 'b2b-commerce'),
@@ -1051,7 +1097,7 @@ add_action('wp_ajax_b2b_update_quote_ajax', function() {
 
 // AJAX handler for inquiry updates
 add_action('wp_ajax_b2b_update_inquiry_ajax', function() {
-    if (!current_user_can('manage_options')) {
+    if (!current_user_can('manage_options') && !current_user_can('b2b_manage_inquiries')) {
         wp_send_json_error(esc_html__('Unauthorized', 'b2b-commerce'));
     }
     
@@ -1080,6 +1126,24 @@ add_action('wp_ajax_b2b_update_inquiry_ajax', function() {
     
     $result = update_option('b2b_product_inquiries', $inquiries);
     
+    // Send email notification to customer
+    if ($result && !empty($inquiries[$index]['email'])) {
+        $customer_email = $inquiries[$index]['email'];
+        $product = wc_get_product($inquiries[$index]['product_id']);
+        $product_name = $product ? $product->get_name() : 'Product';
+        
+        if ($status === 'responded' && !empty($admin_response)) {
+            $subject = esc_html__('Response to Your Product Inquiry', 'b2b-commerce');
+            $message = sprintf(
+                esc_html__('Thank you for your inquiry about %s. Here is our response:', 'b2b-commerce') . "\n\n" . 
+                esc_html($admin_response) . "\n\n" . 
+                esc_html__('If you have any further questions, please don\'t hesitate to contact us.', 'b2b-commerce'),
+                $product_name
+            );
+            wp_mail($customer_email, $subject, $message);
+        }
+    }
+    
     if ($result) {
         wp_send_json_success([
             'message' => esc_html__('Inquiry updated successfully', 'b2b-commerce'),
@@ -1092,7 +1156,7 @@ add_action('wp_ajax_b2b_update_inquiry_ajax', function() {
 
 // AJAX handler for inquiry deletion
 add_action('wp_ajax_b2b_delete_inquiry_ajax', function() {
-    if (!current_user_can('manage_options')) {
+    if (!current_user_can('manage_options') && !current_user_can('b2b_manage_inquiries')) {
         wp_send_json_error(esc_html__('Unauthorized', 'b2b-commerce'));
     }
     
@@ -1638,5 +1702,61 @@ add_action('admin_notices', function() {
         
         // Remove the notice flag
         delete_option('b2b_pages_created_notice');
+    }
+    
+    if (get_option('b2b_capabilities_updated_notice')) {
+        echo '<div class="notice notice-info is-dismissible">';
+        echo '<p><strong>B2B Commerce:</strong> B2B user capabilities have been updated! Wholesale users can now access Quotes and Inquiries pages.</p>';
+        echo '</div>';
+        delete_option('b2b_capabilities_updated_notice');
+    }
+});
+
+// Ensure B2B users always have the correct capabilities
+add_action('init', function() {
+    if (is_user_logged_in()) {
+        $user = wp_get_current_user();
+        $b2b_roles = ['b2b_customer', 'wholesale_customer', 'distributor', 'retailer'];
+        
+        if (array_intersect($user->roles, $b2b_roles)) {
+            // Force add capabilities
+            $user->add_cap('b2b_manage_quotes');
+            $user->add_cap('b2b_manage_inquiries');
+            
+            // Also add to user meta for persistence
+            update_user_meta($user->ID, 'b2b_manage_quotes', true);
+            update_user_meta($user->ID, 'b2b_manage_inquiries', true);
+        }
+    }
+});
+
+// Debug function - add ?debug_b2b_caps=1 to any URL to see user capabilities
+add_action('init', function() {
+    if (isset($_GET['debug_b2b_caps']) && current_user_can('manage_options')) {
+        $user = wp_get_current_user();
+        echo '<pre>';
+        echo 'User ID: ' . $user->ID . "\n";
+        echo 'User Roles: ' . implode(', ', $user->roles) . "\n";
+        echo 'Can manage quotes: ' . (current_user_can('b2b_manage_quotes') ? 'YES' : 'NO') . "\n";
+        echo 'Can manage inquiries: ' . (current_user_can('b2b_manage_inquiries') ? 'YES' : 'NO') . "\n";
+        echo 'All capabilities: ' . implode(', ', array_keys($user->allcaps)) . "\n";
+        echo '</pre>';
+        exit;
+    }
+});
+
+// Email test function - add ?test_b2b_email=1 to any URL to test email functionality
+add_action('init', function() {
+    if (isset($_GET['test_b2b_email']) && current_user_can('manage_options')) {
+        $admin_email = get_option('admin_email');
+        $test_result = wp_mail($admin_email, 'B2B Commerce Email Test', 'This is a test email from B2B Commerce plugin to verify email functionality.');
+        
+        echo '<div style="padding: 20px; background: #f0f0f0; margin: 20px;">';
+        echo '<h3>B2B Commerce Email Test</h3>';
+        echo '<p><strong>Admin Email:</strong> ' . esc_html($admin_email) . '</p>';
+        echo '<p><strong>Email Test Result:</strong> ' . ($test_result ? '<span style="color: green;">SUCCESS - Email sent!</span>' : '<span style="color: red;">FAILED - Email not sent!</span>') . '</p>';
+        echo '<p><em>Check your email inbox for the test message.</em></p>';
+        echo '</div>';
+        exit;
     }
 });

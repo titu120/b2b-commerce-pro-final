@@ -3,6 +3,205 @@
  * Handles admin panel interactions and AJAX requests
  */
 
+// Wait for DOM to be ready
+document.addEventListener('DOMContentLoaded', function() {
+    // Handle respond button clicks
+    document.addEventListener('click', function(e) {
+        if (e.target.classList.contains('b2b-respond-btn')) {
+            e.preventDefault();
+            const index = e.target.getAttribute('data-index');
+            showRespondModal(index);
+        }
+        
+        if (e.target.classList.contains('b2b-close-btn')) {
+            e.preventDefault();
+            const index = e.target.getAttribute('data-index');
+            closeInquiry(index);
+        }
+        
+        if (e.target.classList.contains('b2b-delete-btn')) {
+            e.preventDefault();
+            const index = e.target.getAttribute('data-index');
+            deleteInquiry(index);
+        }
+    });
+});
+
+// Flag to prevent multiple executions
+let isResponding = false;
+
+// Show respond modal - SIMPLE VERSION
+function showRespondModal(index) {
+    // Prevent multiple executions
+    if (isResponding) {
+        return;
+    }
+    
+    isResponding = true;
+    
+    // Simple prompt-based response
+    const response = prompt('Enter your response to the customer:');
+    
+    if (response && response.trim() !== '') {
+        // Send the response immediately
+        sendResponseAjax(index, response.trim());
+    } else {
+        // Reset flag if user cancelled
+        isResponding = false;
+    }
+}
+
+// Submit response
+function submitResponse(index) {
+    // Get the modal first
+    const modal = document.querySelector('.b2b-modal');
+    if (!modal) {
+        alert('Error: Modal not found.');
+        return;
+    }
+    
+    // Try multiple ways to find the textarea
+    let responseTextarea = modal.querySelector('#admin-response');
+    
+    if (!responseTextarea) {
+        // Try finding by name attribute
+        responseTextarea = modal.querySelector('textarea[name="admin-response"]');
+    }
+    
+    if (!responseTextarea) {
+        // Try finding any textarea in the modal
+        responseTextarea = modal.querySelector('textarea');
+    }
+    
+    if (!responseTextarea) {
+        alert('Error: Response textarea not found. Please try again.');
+        return;
+    }
+    
+    // Get the response text - try multiple methods
+    let response = responseTextarea.value;
+    
+    // If value is empty, try getting it differently
+    if (!response) {
+        response = responseTextarea.textContent || responseTextarea.innerText || '';
+    }
+    
+    // Debug information
+    console.log('=== DEBUG INFO ===');
+    console.log('Modal found:', !!modal);
+    console.log('Textarea found:', !!responseTextarea);
+    console.log('Textarea element:', responseTextarea);
+    console.log('Raw value:', response);
+    console.log('Trimmed value:', response.trim());
+    console.log('Length:', response.length);
+    console.log('Textarea HTML:', responseTextarea.outerHTML);
+    console.log('==================');
+    
+    // Check if response is empty
+    if (!response || response.trim() === '') {
+        // Try one more time to get the value
+        const finalValue = responseTextarea.value || responseTextarea.textContent || responseTextarea.innerText || '';
+        console.log('Final attempt - value:', finalValue);
+        
+        if (!finalValue || finalValue.trim() === '') {
+            alert('Please enter a response before sending. Current value: "' + response + '"');
+            responseTextarea.focus();
+            return;
+        } else {
+            // Use the final value
+            response = finalValue;
+        }
+    }
+    
+    // Continue with the AJAX request
+    sendResponseAjax(index, response);
+}
+
+// Simple AJAX request function
+function sendResponseAjax(index, response) {
+    // Remove the loading alert to prevent multiple alerts
+    console.log('Sending response...');
+    
+    // Make AJAX request
+    fetch(ajaxurl, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: `action=b2b_update_inquiry_ajax&inquiry_index=${index}&status=responded&admin_response=${encodeURIComponent(response)}&nonce=${b2b_admin.update_inquiry_nonce}`
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('Response sent successfully!');
+            location.reload(); // Refresh to show updated status
+        } else {
+            alert('Error: ' + (data.data || 'Failed to send response'));
+        }
+    })
+    .catch(error => {
+        alert('Error: ' + error.message);
+    })
+    .finally(() => {
+        // Reset flag after request completes
+        isResponding = false;
+    });
+}
+
+// Close inquiry
+function closeInquiry(index) {
+    if (!confirm('Are you sure you want to close this inquiry?')) {
+        return;
+    }
+    
+    fetch(ajaxurl, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: `action=b2b_update_inquiry_ajax&inquiry_index=${index}&status=closed&nonce=${b2b_admin.update_inquiry_nonce}`
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            location.reload();
+        } else {
+            alert('Error: ' + (data.data || 'Failed to close inquiry'));
+        }
+    });
+}
+
+// Delete inquiry
+function deleteInquiry(index) {
+    if (!confirm('Are you sure you want to delete this inquiry? This action cannot be undone.')) {
+        return;
+    }
+    
+    fetch(ajaxurl, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: `action=b2b_delete_inquiry_ajax&inquiry_index=${index}&nonce=${b2b_admin.delete_inquiry_nonce}`
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            location.reload();
+        } else {
+            alert('Error: ' + (data.data || 'Failed to delete inquiry'));
+        }
+    });
+}
+
+// Close modal
+function closeModal() {
+    const modal = document.querySelector('.b2b-modal');
+    if (modal) {
+        modal.remove();
+    }
+}
+
 // Delete user function
 function b2bDeleteUser(userId, nonce) {
     if (!confirm("Are you sure you want to delete this user? This action cannot be undone.")) {

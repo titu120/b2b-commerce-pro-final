@@ -43,6 +43,54 @@
     display: block;
 }
 
+/* Bulk Pricing Calculator Styles */
+.b2b-bulk-calculator {
+    margin: 20px 0;
+    padding: 15px;
+    background: #f8f9fa;
+    border-radius: 6px;
+    border: 1px solid #e9ecef;
+}
+
+.b2b-bulk-calculator h4 {
+    margin-top: 0;
+    color: #23272f;
+}
+
+.b2b-bulk-calculator label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: 600;
+}
+
+.b2b-bulk-calculator input {
+    width: 100px;
+    padding: 8px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    margin-bottom: 10px;
+}
+
+.b2b-bulk-calculator .bulk-price-display {
+    color: #007cba;
+    font-weight: 600;
+}
+
+.calculate-bulk-price {
+    background: #28a745;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: background-color 0.3s ease;
+}
+
+.calculate-bulk-price:hover {
+    background: #218838;
+}
+
 .b2b-quote-form h4, .b2b-inquiry-form h4 {
     margin: 0 0 15px 0;
     color: #333;

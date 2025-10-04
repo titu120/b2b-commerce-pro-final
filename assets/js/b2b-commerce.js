@@ -382,8 +382,19 @@ jQuery(document).ready(function($) {
         }
     });
 
-    $(document).on('click', '.submit-quote', function() {
-        var form = $(this).closest('.b2b-quote-form');
+    $(document).on('click', '.submit-quote', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        
+        // Prevent multiple submissions
+        if ($(this).hasClass('submitting')) {
+            return;
+        }
+        
+        var $this = $(this);
+        $this.addClass('submitting').prop('disabled', true);
+        
+        var form = $this.closest('.b2b-quote-form');
         var productId = form.siblings('.b2b-quote-btn').data('product-id');
         var email = form.find('input[name="quote_email"]').val();
         var quantity = form.find('input[name="quote_qty"]').val();
@@ -391,11 +402,13 @@ jQuery(document).ready(function($) {
 
         if (!email) {
             alert('Please enter your email address');
+            $this.removeClass('submitting').prop('disabled', false);
             return;
         }
 
         if (!quantity || quantity < 1) {
             alert('Please enter a valid quantity');
+            $this.removeClass('submitting').prop('disabled', false);
             return;
         }
 
@@ -411,11 +424,14 @@ jQuery(document).ready(function($) {
         $.post(b2b_ajax.ajaxurl, data, function(response) {
             if (response.success) {
                 alert('Quote request submitted successfully!');
-                form.slideUp();
+                form.fadeOut(300);
                 form.find('input, textarea').val('');
             } else {
                 alert('Error: ' + response.data);
             }
+        }).always(function() {
+            // Re-enable button after request completes
+            $this.removeClass('submitting').prop('disabled', false);
         });
     });
 
@@ -451,14 +467,26 @@ jQuery(document).ready(function($) {
         }
     });
 
-    $(document).on('click', '.submit-inquiry', function() {
-        var form = $(this).closest('.b2b-inquiry-form');
+    $(document).on('click', '.submit-inquiry', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        
+        // Prevent multiple submissions
+        if ($(this).hasClass('submitting')) {
+            return;
+        }
+        
+        var $this = $(this);
+        $this.addClass('submitting').prop('disabled', true);
+        
+        var form = $this.closest('.b2b-inquiry-form');
         var productId = form.siblings('.b2b-inquiry-btn').data('product-id');
         var email = form.find('input[name="inquiry_email"]').val();
         var message = form.find('textarea[name="inquiry_message"]').val();
 
         if (!email || !message) {
             alert('Please fill in all required fields.');
+            $this.removeClass('submitting').prop('disabled', false);
             return;
         }
 
@@ -473,11 +501,14 @@ jQuery(document).ready(function($) {
         $.post(b2b_ajax.ajaxurl, data, function(response) {
             if (response.success) {
                 alert('Inquiry submitted successfully!');
-                form.slideUp();
+                form.fadeOut(300);
                 form.find('input, textarea').val('');
             } else {
                 alert('Error: ' + response.data);
             }
+        }).always(function() {
+            // Re-enable button after request completes
+            $this.removeClass('submitting').prop('disabled', false);
         });
     });
 

@@ -58,6 +58,7 @@ class UserManager {
     // Register activation and deactivation hooks
     public static function activate() {
         self::add_roles();
+        self::update_existing_user_capabilities();
     }
 
     public static function deactivate() {
@@ -70,22 +71,45 @@ class UserManager {
             'read' => true,
             'edit_posts' => false,
             'delete_posts' => false,
+            'b2b_manage_quotes' => true,
+            'b2b_manage_inquiries' => true,
         ] );
         add_role( 'wholesale_customer', esc_html__('Wholesale Customer', 'b2b-commerce'), [
             'read' => true,
             'edit_posts' => false,
             'delete_posts' => false,
+            'b2b_manage_quotes' => true,
+            'b2b_manage_inquiries' => true,
         ] );
         add_role( 'distributor', esc_html__('Distributor', 'b2b-commerce'), [
             'read' => true,
             'edit_posts' => false,
             'delete_posts' => false,
+            'b2b_manage_quotes' => true,
+            'b2b_manage_inquiries' => true,
         ] );
         add_role( 'retailer', esc_html__('Retailer', 'b2b-commerce'), [
             'read' => true,
             'edit_posts' => false,
             'delete_posts' => false,
+            'b2b_manage_quotes' => true,
+            'b2b_manage_inquiries' => true,
         ] );
+    }
+
+    // Update existing user capabilities
+    public static function update_existing_user_capabilities() {
+        // Get all users with B2B roles
+        $b2b_roles = ['b2b_customer', 'wholesale_customer', 'distributor', 'retailer'];
+        
+        foreach ($b2b_roles as $role) {
+            $users = get_users(['role' => $role]);
+            foreach ($users as $user) {
+                $user_obj = new \WP_User($user->ID);
+                $user_obj->add_cap('b2b_manage_quotes');
+                $user_obj->add_cap('b2b_manage_inquiries');
+            }
+        }
     }
 
     // Remove B2B user roles

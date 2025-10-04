@@ -34,6 +34,21 @@
                 B2B_COMMERCE_VERSION,
                 true
             );
+            
+            wp_enqueue_script(
+                'b2b-admin-panel',
+                B2B_COMMERCE_URL . 'assets/js/b2b-admin-panel.js',
+                ['jquery'],
+                B2B_COMMERCE_VERSION,
+                true
+            );
+            
+            // Localize admin panel script
+            wp_localize_script('b2b-admin-panel', 'b2b_admin', [
+                'ajaxurl' => admin_url('admin-ajax.php'),
+                'update_inquiry_nonce' => wp_create_nonce('b2b_update_inquiry'),
+                'delete_inquiry_nonce' => wp_create_nonce('b2b_delete_inquiry'),
+            ]);
         }
 
         // Add main admin menu and submenus
@@ -93,7 +108,7 @@
                 'b2b-dashboard',
                 esc_html__('Quotes', 'b2b-commerce'),
                 esc_html__('Quotes', 'b2b-commerce'),
-                'manage_options',
+                'read',
                 'b2b-quotes',
                 [$this, 'quotes_page']
             );
@@ -103,7 +118,7 @@
                 'b2b-dashboard',
                 esc_html__('Product Inquiries', 'b2b-commerce'),
                 esc_html__('Product Inquiries', 'b2b-commerce'),
-                'manage_options',
+                'read',
                 'b2b-inquiries',
                 [$this, 'inquiries_page']
             );
@@ -1641,7 +1656,12 @@ Best regards,
         // Quotes admin list
         public function quotes_page()
         {
-            if (! current_user_can('manage_options')) {
+            // Allow B2B users or admins
+            $user = wp_get_current_user();
+            $b2b_roles = ['b2b_customer', 'wholesale_customer', 'distributor', 'retailer'];
+            $is_b2b_user = array_intersect($user->roles, $b2b_roles);
+            
+            if (! current_user_can('manage_options') && ! $is_b2b_user) {
                 return;
             }
 
@@ -1867,7 +1887,12 @@ Best regards,
         // Product Inquiries admin list
         public function inquiries_page()
         {
-            if (! current_user_can('manage_options')) {
+            // Allow B2B users or admins
+            $user = wp_get_current_user();
+            $b2b_roles = ['b2b_customer', 'wholesale_customer', 'distributor', 'retailer'];
+            $is_b2b_user = array_intersect($user->roles, $b2b_roles);
+            
+            if (! current_user_can('manage_options') && ! $is_b2b_user) {
                 return;
             }
 

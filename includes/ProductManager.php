@@ -40,28 +40,95 @@ class ProductManager {
 
     // Add product B2B fields (no fields needed - all removed as requested)
     public function add_product_visibility_fields() {
-        // All B2B product fields have been removed as requested
-        // This function is kept for compatibility but shows no fields
-        return;
+        global $post;
+        
+        echo '<div class="options_group">';
+        echo '<h4>' . esc_html__('B2B Features', 'b2b-commerce') . '</h4>';
+        
+        // Quote buttons control
+        $show_quote_buttons = get_post_meta($post->ID, '_b2b_show_quote_buttons', true);
+        if ($show_quote_buttons === '') $show_quote_buttons = 'yes'; // Default to yes
+        woocommerce_wp_checkbox([
+            'id' => '_b2b_show_quote_buttons',
+            'label' => __('Show Quote & Inquiry Buttons', 'b2b-commerce'),
+            'description' => __('Show quote request and product inquiry buttons for B2B customers.', 'b2b-commerce'),
+            'value' => $show_quote_buttons
+        ]);
+
+        // Bulk Pricing Calculator control
+        $show_bulk_calculator = get_post_meta($post->ID, '_b2b_show_bulk_calculator', true);
+        if ($show_bulk_calculator === '') $show_bulk_calculator = 'yes'; // Default to yes
+        woocommerce_wp_checkbox([
+            'id' => '_b2b_show_bulk_calculator',
+            'label' => __('Show Bulk Pricing Calculator', 'b2b-commerce'),
+            'description' => __('Show bulk pricing calculator for B2B customers to calculate prices for different quantities.', 'b2b-commerce'),
+            'value' => $show_bulk_calculator
+        ]);
+
+        echo '</div>';
     }
 
-    // Save product B2B fields (no fields to save - all removed as requested)
+    // Save product B2B fields
     public function save_product_visibility_fields( $post_id ) {
-        // All B2B product fields have been removed as requested
-        // This function is kept for compatibility but saves no fields
+        // Save quote buttons setting
+        update_post_meta( $post_id, '_b2b_show_quote_buttons', isset( $_POST['_b2b_show_quote_buttons'] ) ? 'yes' : 'no' );
         
-        // Clear any existing B2B meta data (clean up old data)
-        update_post_meta( $post_id, '_b2b_restrict_visibility', '' );
-        update_post_meta( $post_id, '_b2b_visible_roles', '' );
-        update_post_meta( $post_id, '_b2b_visible_groups', '' );
-        update_post_meta( $post_id, '_b2b_wholesale_only', 'no' );
-        update_post_meta( $post_id, '_b2b_show_quote_buttons', 'no' );
+        // Save bulk calculator setting
+        update_post_meta( $post_id, '_b2b_show_bulk_calculator', isset( $_POST['_b2b_show_bulk_calculator'] ) ? 'yes' : 'no' );
     }
 
     // Filter product visibility on frontend (no restrictions now)
     public function filter_product_visibility( $visible, $product_id ) {
         // All products are now visible to all users (no restrictions)
         return $visible;
+    }
+
+    // Helper function to check if B2B buttons should be shown for a product
+    public function should_show_b2b_buttons($product_id) {
+        // Check if user is logged in and has B2B role
+        if (!is_user_logged_in()) {
+            return false;
+        }
+        
+        $user = wp_get_current_user();
+        $user_roles = $user->roles;
+        $b2b_roles = ['b2b_customer', 'wholesale_customer', 'distributor', 'retailer'];
+        
+        if (!array_intersect($user_roles, $b2b_roles)) {
+            return false;
+        }
+        
+        // Check if product has specific button settings
+        $show_buttons = get_post_meta($product_id, '_b2b_show_quote_buttons', true);
+        if ($show_buttons === 'no') {
+            return false;
+        }
+        
+        return true;
+    }
+
+    // Helper function to check if bulk calculator should be shown for a product
+    public function should_show_bulk_calculator($product_id) {
+        // Check if user is logged in and has B2B role
+        if (!is_user_logged_in()) {
+            return false;
+        }
+        
+        $user = wp_get_current_user();
+        $user_roles = $user->roles;
+        $b2b_roles = ['b2b_customer', 'wholesale_customer', 'distributor', 'retailer'];
+        
+        if (!array_intersect($user_roles, $b2b_roles)) {
+            return false;
+        }
+        
+        // Check if product has specific bulk calculator settings
+        $show_calculator = get_post_meta($product_id, '_b2b_show_bulk_calculator', true);
+        if ($show_calculator === 'no') {
+            return false;
+        }
+        
+        return true;
     }
 
     // Prevent purchase if not allowed (no restrictions now)
@@ -670,31 +737,6 @@ class ProductManager {
         return true;
     }
 
-    // Helper function to check if quote/inquiry buttons should be shown for a product
-    public function should_show_b2b_buttons($product_id) {
-        // Check if user is logged in
-        if (!is_user_logged_in()) return false;
-        
-        $user = wp_get_current_user();
-        $user_roles = $user->roles;
-        $b2b_roles = apply_filters('b2b_customer_roles', ['b2b_customer', 'wholesale_customer', 'distributor', 'retailer']);
-        
-        // Always show buttons to administrators for management purposes
-        if (current_user_can('manage_options') || current_user_can('manage_woocommerce') || current_user_can('edit_products')) {
-            // Administrators can always see buttons
-        } else {
-            // For non-admins, check B2B role
-            if (!array_intersect($user_roles, $b2b_roles)) return false;
-        }
-        
-        // Check if product has specific B2B button settings
-        $show_b2b_buttons = get_post_meta($product_id, '_b2b_show_quote_buttons', true);
-        if ($show_b2b_buttons === apply_filters('b2b_show_buttons_no_value', 'no')) {
-            return false; // Explicitly disabled for this product
-        }
-        
-        return true;
-    }
     
     // Helper function to check if bulk calculator should be shown for a product - REMOVED (Pro feature)
     
