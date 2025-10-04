@@ -194,6 +194,78 @@ function deleteInquiry(index) {
     });
 }
 
+// Decline quote
+function declineQuote(index) {
+    if (!confirm('Are you sure you want to decline this quote?')) {
+        return;
+    }
+    
+    fetch(ajaxurl, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: `action=b2b_update_quote_ajax&quote_index=${index}&status=declined&nonce=${b2b_admin.update_quote_nonce}`
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('Quote declined successfully!');
+            location.reload();
+        } else {
+            alert('Error: ' + (data.data || 'Failed to decline quote'));
+        }
+    });
+}
+
+// Approve quote
+function approveQuote(index) {
+    if (!confirm('Are you sure you want to approve this quote?')) {
+        return;
+    }
+    
+    fetch(ajaxurl, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: `action=b2b_update_quote_ajax&quote_index=${index}&status=approved&nonce=${b2b_admin.update_quote_nonce}`
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('Quote approved successfully!');
+            location.reload();
+        } else {
+            alert('Error: ' + (data.data || 'Failed to approve quote'));
+        }
+    });
+}
+
+// Delete quote
+function deleteQuote(index) {
+    if (!confirm('Are you sure you want to delete this quote? This action cannot be undone.')) {
+        return;
+    }
+    
+    fetch(ajaxurl, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: `action=b2b_delete_quote_ajax&quote_index=${index}&nonce=${b2b_admin.delete_quote_nonce}`
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('Quote deleted successfully!');
+            location.reload();
+        } else {
+            alert('Error: ' + (data.data || 'Failed to delete quote'));
+        }
+    });
+}
+
 // Close modal
 function closeModal() {
     const modal = document.querySelector('.b2b-modal');

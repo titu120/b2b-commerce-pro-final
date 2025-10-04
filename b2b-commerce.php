@@ -1191,6 +1191,41 @@ add_action('wp_ajax_b2b_delete_inquiry_ajax', function() {
     }
 });
 
+// AJAX handler for quote deletion
+add_action('wp_ajax_b2b_delete_quote_ajax', function() {
+    if (!current_user_can('manage_options') && !current_user_can('b2b_manage_quotes')) {
+        wp_send_json_error(esc_html__('Unauthorized', 'b2b-commerce'));
+    }
+    
+    $nonce = isset($_POST['nonce']) ? sanitize_text_field(wp_unslash($_POST['nonce'])) : '';
+    if (!$nonce || !wp_verify_nonce($nonce, 'b2b_delete_quote_ajax')) {
+        wp_send_json_error(esc_html__('Security check failed', 'b2b-commerce'));
+    }
+    
+    $index = isset($_POST['quote_index']) ? absint(wp_unslash($_POST['quote_index'])) : -1;
+    
+    if ($index < 0) {
+        wp_send_json_error(esc_html__('Invalid quote index', 'b2b-commerce'));
+    }
+    
+    $quotes = get_option('b2b_quote_requests', []);
+    if (!isset($quotes[$index])) {
+        wp_send_json_error(esc_html__('Quote not found', 'b2b-commerce'));
+    }
+    
+    // Remove the quote from the array
+    unset($quotes[$index]);
+    $quotes = array_values($quotes); // Re-index the array
+    
+    $result = update_option('b2b_quote_requests', $quotes);
+    
+    if ($result) {
+        wp_send_json_success(esc_html__('Quote deleted successfully', 'b2b-commerce'));
+    } else {
+        wp_send_json_error(esc_html__('Failed to delete quote', 'b2b-commerce'));
+    }
+});
+
 // B2B Registration AJAX handler for non-logged-in users
 add_action('wp_ajax_nopriv_b2b_register_user', function() {
     // Check if user is already logged in

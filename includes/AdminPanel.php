@@ -48,6 +48,8 @@
                 'ajaxurl' => admin_url('admin-ajax.php'),
                 'update_inquiry_nonce' => wp_create_nonce('b2b_update_inquiry'),
                 'delete_inquiry_nonce' => wp_create_nonce('b2b_delete_inquiry'),
+                'update_quote_nonce' => wp_create_nonce('b2b_update_quote_ajax'),
+                'delete_quote_nonce' => wp_create_nonce('b2b_delete_quote_ajax'),
             ]);
         }
 
@@ -1724,7 +1726,14 @@ Best regards,
                     $content .= '<td>' . esc_html($q['quantity'] ?? '') . '</td>';
                     $content .= '<td>' . esc_html($q['message'] ?? '') . '</td>';
                     $content .= '<td>' . esc_html(ucfirst($q['status'] ?? 'pending')) . '</td>';
-                    $content .= '<td><button type="button" class="b2b-admin-btn b2b-quote-action" data-index="' . $index . '" data-action="approve">' . __('Approve', 'b2b-commerce') . '</button> <button type="button" class="b2b-admin-btn b2b-admin-btn-danger b2b-quote-action" data-index="' . $index . '" data-action="decline">' . __('Decline', 'b2b-commerce') . '</button> <button type="button" class="b2b-admin-btn b2b-admin-btn-danger b2b-delete-quote" data-index="' . $index . '">' . __('Delete', 'b2b-commerce') . '</button></td>';
+                    // Show different buttons based on status
+                    if (isset($q['status']) && $q['status'] === 'declined') {
+                        $content .= '<td><span style="background: #dc3545; color: white; padding: 4px 8px; border-radius: 3px; font-size: 12px;">DECLINED</span></td>';
+                    } elseif (isset($q['status']) && $q['status'] === 'approved') {
+                        $content .= '<td><span style="background: #28a745; color: white; padding: 4px 8px; border-radius: 3px; font-size: 12px;">APPROVED</span></td>';
+                    } else {
+                        $content .= '<td><button type="button" class="b2b-admin-btn b2b-quote-action" data-index="' . $index . '" data-action="approve">' . __('Approve', 'b2b-commerce') . '</button> <button type="button" class="b2b-admin-btn b2b-admin-btn-danger b2b-quote-action" data-index="' . $index . '" data-action="decline">' . __('Decline', 'b2b-commerce') . '</button> <button type="button" class="b2b-admin-btn b2b-admin-btn-danger b2b-delete-quote" data-index="' . $index . '">' . __('Delete', 'b2b-commerce') . '</button></td>';
+                    }
                     $content .= '</tr>';
                 }
                 $content .= '</tbody></table>';
@@ -1785,19 +1794,28 @@ Best regards,
 
             $content .= '<script>
         jQuery(document).ready(function($) {
+            console.log("B2B Quotes page JavaScript loaded");
+            console.log("Found quote action buttons:", $(".b2b-quote-action").length);
             $(".b2b-quote-action").on("click", function() {
+                console.log("Quote action button clicked!");
                 var $btn = $(this);
                 if ($btn.hasClass("processing")) {
+                    console.log("Button is already processing, ignoring click");
                     return false;
                 }
 
                 var index = $btn.data("index");
                 var action = $btn.data("action");
+                console.log("Action:", action, "Index:", index);
+                
                 var confirmText = action === "approve" ? "Are you sure you want to approve this quote?" : "Are you sure you want to decline this quote?";
 
                 if (!confirm(confirmText)) {
+                    console.log("User cancelled the action");
                     return false;
                 }
+                
+                console.log("Proceeding with action:", action);
 
                 $btn.addClass("processing").text("Processing...");
 
@@ -1811,16 +1829,19 @@ Best regards,
                         nonce: "' . wp_create_nonce('b2b_update_quote_ajax') . '"
                     },
                     success: function(response) {
+                        console.log("AJAX Response:", response);
                         if (response.success) {
                             // Show success message
                             var notice = $("<div class=\"notice notice-success is-dismissible\"><p><strong>Success!</strong> " + response.data.message + "</p></div>");
                             $(".b2b-admin-header").after(notice);
 
                             // Update the status in the table
-                            $btn.closest("tr").find("td:nth-child(6)").text(response.data.status.charAt(0).toUpperCase() + response.data.status.slice(1));
+                            var statusText = response.data.status.charAt(0).toUpperCase() + response.data.status.slice(1);
+                            console.log("Updating status to:", statusText);
+                            $btn.closest("tr").find("td:nth-child(6)").text(statusText);
 
-                            // Remove the buttons or disable them
-                            $btn.closest("td").html("<span class=\"b2b-status-badge b2b-status-" + response.data.status + "\">" + response.data.status.charAt(0).toUpperCase() + response.data.status.slice(1) + "</span>");
+                            // Remove the buttons and show status badge
+                            $btn.closest("td").html("<span class=\"b2b-status-badge b2b-status-" + response.data.status + "\" style=\"background: #dc3545; color: white; padding: 4px 8px; border-radius: 3px; font-size: 12px;\">" + statusText + "</span>");
                         } else {
                             alert("Error: " + response.data);
                         }
