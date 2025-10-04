@@ -91,21 +91,21 @@
             // Quotes Management
             add_submenu_page(
                 'b2b-dashboard',
-                esc_html__('Quotes (Pro)', 'b2b-commerce'),
-                esc_html__('Quotes (Pro)', 'b2b-commerce'),
+                esc_html__('Quotes', 'b2b-commerce'),
+                esc_html__('Quotes', 'b2b-commerce'),
                 'manage_options',
-                'b2b-quotes-upgrade',
-                [$this, 'quotes_upgrade_page']
+                'b2b-quotes',
+                [$this, 'quotes_page']
             );
 
             // Product Inquiries Management
             add_submenu_page(
                 'b2b-dashboard',
-                esc_html__('Product Inquiries (Pro)', 'b2b-commerce'),
-                esc_html__('Product Inquiries (Pro)', 'b2b-commerce'),
+                esc_html__('Product Inquiries', 'b2b-commerce'),
+                esc_html__('Product Inquiries', 'b2b-commerce'),
                 'manage_options',
-                'b2b-inquiries-upgrade',
-                [$this, 'inquiries_upgrade_page']
+                'b2b-inquiries',
+                [$this, 'inquiries_page']
             );
 
             // Catalog Mode
@@ -213,8 +213,8 @@
                 'b2b-add-user'          => [esc_html__('Add B2B User', 'b2b-commerce'), 'dashicons-plus', 0],
                 'b2b-pricing'           => [esc_html__('Pricing Rules', 'b2b-commerce'), 'dashicons-tag', 0],
                 'b2b-orders'            => [esc_html__('Order Management', 'b2b-commerce'), 'dashicons-cart', 0],
-                'b2b-quotes-upgrade'    => [esc_html__('Quotes (Pro)', 'b2b-commerce'), 'dashicons-email-alt', 0],
-                'b2b-inquiries-upgrade' => [esc_html__('Product Inquiries (Pro)', 'b2b-commerce'), 'dashicons-format-chat', 0],
+                'b2b-quotes'            => [esc_html__('Quotes', 'b2b-commerce'), 'dashicons-email-alt', $pending_quotes],
+                'b2b-inquiries'        => [esc_html__('Product Inquiries', 'b2b-commerce'), 'dashicons-format-chat', $pending_inquiries],
                 'b2b-catalog'           => [esc_html__('Catalog Mode', 'b2b-commerce'), 'dashicons-visibility', 0],
                 'b2b-checkout-controls' => [esc_html__('Checkout Controls', 'b2b-commerce'), 'dashicons-admin-settings', 0],
                 'b2b-emails'            => [esc_html__('Email Templates', 'b2b-commerce'), 'dashicons-email', 0],
@@ -1638,110 +1638,371 @@ Best regards,
             $this->render_admin_wrapper('b2b-emails', $content);
         }
 
-        // Quotes upgrade page
-        public function quotes_upgrade_page()
+        // Quotes admin list
+        public function quotes_page()
         {
             if (! current_user_can('manage_options')) {
                 return;
             }
 
-            $content = '<div class="b2b-admin-header"><h1><span class="icon dashicons dashicons-email-alt"></span>' . __('Quote Management', 'b2b-commerce') . '</h1><p>' . __('Quote management is available in B2B Commerce.', 'b2b-commerce') . '</p></div>';
+            $quotes = get_option('b2b_quote_requests', []);
 
-            $content .= '<div class="b2b-admin-card" style="text-align: center; padding: 40px;">
-                <div style="font-size: 48px; color: #0073aa; margin-bottom: 20px;">
-                    <span class="dashicons dashicons-star-filled"></span>
-                </div>
-                <h2 style="color: #0073aa; margin-bottom: 20px;">' . __('Upgrade to B2B Commerce', 'b2b-commerce') . '</h2>
-                <p style="font-size: 16px; color: #666; margin-bottom: 30px;">' . __('Get access to advanced quote management features:', 'b2b-commerce') . '</p>
-                
-                <div style="text-align: left; max-width: 600px; margin: 0 auto;">
-                    <ul style="list-style: none; padding: 0;">
-                        <li style="padding: 10px 0; border-bottom: 1px solid #eee;">
-                            <span class="dashicons dashicons-yes" style="color: #4caf50; margin-right: 10px;"></span>
-                            ' . __('Quote Request Management', 'b2b-commerce') . '
-                        </li>
-                        <li style="padding: 10px 0; border-bottom: 1px solid #eee;">
-                            <span class="dashicons dashicons-yes" style="color: #4caf50; margin-right: 10px;"></span>
-                            ' . __('Quote Approval/Rejection Workflow', 'b2b-commerce') . '
-                        </li>
-                        <li style="padding: 10px 0; border-bottom: 1px solid #eee;">
-                            <span class="dashicons dashicons-yes" style="color: #4caf50; margin-right: 10px;"></span>
-                            ' . __('Email Notifications for Quotes', 'b2b-commerce') . '
-                        </li>
-                        <li style="padding: 10px 0; border-bottom: 1px solid #eee;">
-                            <span class="dashicons dashicons-yes" style="color: #4caf50; margin-right: 10px;"></span>
-                            ' . __('Quote Status Tracking', 'b2b-commerce') . '
-                        </li>
-                        <li style="padding: 10px 0; border-bottom: 1px solid #eee;">
-                            <span class="dashicons dashicons-yes" style="color: #4caf50; margin-right: 10px;"></span>
-                            ' . __('Quote Analytics & Reporting', 'b2b-commerce') . '
-                        </li>
-                    </ul>
-                </div>
-                
-                <div style="margin-top: 30px;">
-                    <a href="#" class="button button-primary button-hero" style="font-size: 16px;">
-                        ' . __('Upgrade to Pro', 'b2b-commerce') . '
-                    </a>
-                </div>
-            </div>';
+            // Migrate existing quotes to include user_email if missing
+            $quotes_updated = false;
+            foreach ($quotes as $index => $quote) {
+                if (! isset($quote['user_email']) && isset($quote['user_id'])) {
+                    $user                         = get_userdata($quote['user_id']);
+                    $quotes[$index]['user_email'] = $user ? $user->user_email : __('User not found', 'b2b-commerce');
+                    $quotes_updated               = true;
+                }
+            }
 
-            $this->render_admin_wrapper('b2b-quotes-upgrade', $content);
+            // Save updated quotes if any were modified
+            if ($quotes_updated) {
+                update_option('b2b_quote_requests', $quotes);
+            }
+
+            $content = '<div class="b2b-admin-header"><h1><span class="icon dashicons dashicons-email-alt"></span>' . __('Quotes', 'b2b-commerce') . '</h1><p>' . __('Manage incoming quote requests.', 'b2b-commerce') . '</p></div>';
+
+            // Show success message if quote was updated
+            if (isset($_GET['updated']) && $_GET['updated'] == '1') {
+                $status      = sanitize_text_field($_GET['status'] ?? '');
+                $status_text = ucfirst($status);
+                $content .= '<div class="notice notice-success is-dismissible"><p><strong>' . __('Success!', 'b2b-commerce') . '</strong> ' . sprintf(__('Quote has been %s.', 'b2b-commerce'), esc_html($status_text)) . '</p></div>';
+            }
+
+            // Add migration button if there are quotes without emails
+            $quotes_without_emails = 0;
+            foreach ($quotes as $quote) {
+                if (! isset($quote['user_email']) && isset($quote['user_id'])) {
+                    $quotes_without_emails++;
+                }
+            }
+
+            if ($quotes_without_emails > 0) {
+                $migrate_url = wp_nonce_url(admin_url('admin-post.php?action=b2b_migrate_quotes'), 'b2b_migrate_quotes');
+                $content .= '<div class="b2b-admin-card" style="margin-bottom: 20px; background: #fff3cd; border: 1px solid #ffeaa7;">';
+                $content .= '<div style="padding: 15px;">';
+                $content .= '<h4 style="margin: 0 0 10px 0; color: #856404;">⚠️ Data Migration Required</h4>';
+                $content .= '<p style="margin: 0 0 15px 0; color: #856404;">Found ' . $quotes_without_emails . ' quote request(s) with missing email data. Click the button below to fix this.</p>';
+                $content .= '<a href="' . esc_url($migrate_url) . '" class="b2b-admin-btn" style="background: #dc3545; color: #fff;">Migrate Quote Data</a>';
+                $content .= '</div>';
+                $content .= '</div>';
+            }
+
+            $content .= '<div class="b2b-admin-card">';
+            if (empty($quotes)) {
+                $content .= '<p>No quote requests found.</p>';
+            } else {
+                $content .= '<table class="b2b-admin-table"><thead><tr><th>Date</th><th>User</th><th>Product</th><th>Qty</th><th>Message</th><th>Status</th><th>Actions</th></tr></thead><tbody>';
+                foreach ($quotes as $index => $q) {
+                    $product = function_exists('wc_get_product') ? wc_get_product($q['product_id']) : null;
+                    $content .= '<tr>';
+                    $content .= '<td>' . esc_html($q['date'] ?? '') . '</td>';
+                    $content .= '<td>' . esc_html($q['user_email'] ?? 'No email') . '</td>';
+                    $content .= '<td>' . esc_html($product ? $product->get_name() : ('#' . ($q['product_id'] ?? ''))) . '</td>';
+                    $content .= '<td>' . esc_html($q['quantity'] ?? '') . '</td>';
+                    $content .= '<td>' . esc_html($q['message'] ?? '') . '</td>';
+                    $content .= '<td>' . esc_html(ucfirst($q['status'] ?? 'pending')) . '</td>';
+                    $content .= '<td><button type="button" class="b2b-admin-btn b2b-quote-action" data-index="' . $index . '" data-action="approve">' . __('Approve', 'b2b-commerce') . '</button> <button type="button" class="b2b-admin-btn b2b-admin-btn-danger b2b-quote-action" data-index="' . $index . '" data-action="decline">' . __('Decline', 'b2b-commerce') . '</button> <button type="button" class="b2b-admin-btn b2b-admin-btn-danger b2b-delete-quote" data-index="' . $index . '">' . __('Delete', 'b2b-commerce') . '</button></td>';
+                    $content .= '</tr>';
+                }
+                $content .= '</tbody></table>';
+            }
+            $content .= '</div>';
+
+            // Add CSS and JavaScript to improve button functionality
+            $content .= '<style>
+        .b2b-quote-action {
+            display: inline-block;
+            padding: 6px 12px;
+            margin: 2px;
+            text-decoration: none;
+            border-radius: 4px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 12px;
+            min-width: 60px;
+        }
+        .b2b-quote-action:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .b2b-quote-action.processing {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        .b2b-admin-btn {
+            background: #0073aa;
+            color: white;
+            border: 1px solid #0073aa;
+        }
+        .b2b-admin-btn:hover {
+            background: #005a87;
+            color: white;
+        }
+        .b2b-admin-btn-danger {
+            background: #dc3545;
+            border-color: #dc3545;
+        }
+        .b2b-admin-btn-danger:hover {
+            background: #c82333;
+        }
+        .b2b-delete-quote {
+            background: #6c757d !important;
+            border-color: #6c757d !important;
+            color: white !important;
+            padding: 6px 12px !important;
+            font-size: 12px !important;
+            min-width: 60px !important;
+        }
+        .b2b-delete-quote:hover {
+            background: #5a6268 !important;
+            border-color: #5a6268 !important;
+        }
+        </style>';
+
+            $content .= '<script>
+        jQuery(document).ready(function($) {
+            $(".b2b-quote-action").on("click", function() {
+                var $btn = $(this);
+                if ($btn.hasClass("processing")) {
+                    return false;
+                }
+
+                var index = $btn.data("index");
+                var action = $btn.data("action");
+                var confirmText = action === "approve" ? "Are you sure you want to approve this quote?" : "Are you sure you want to decline this quote?";
+
+                if (!confirm(confirmText)) {
+                    return false;
+                }
+
+                $btn.addClass("processing").text("Processing...");
+
+                $.ajax({
+                    url: ajaxurl,
+                    type: "POST",
+                    data: {
+                        action: "b2b_update_quote_ajax",
+                        quote_index: index,
+                        status: action + "d", // approved or declined
+                        nonce: "' . wp_create_nonce('b2b_update_quote_ajax') . '"
+                    },
+                    success: function(response) {
+                        if (response.success) {
+                            // Show success message
+                            var notice = $("<div class=\"notice notice-success is-dismissible\"><p><strong>Success!</strong> " + response.data.message + "</p></div>");
+                            $(".b2b-admin-header").after(notice);
+
+                            // Update the status in the table
+                            $btn.closest("tr").find("td:nth-child(6)").text(response.data.status.charAt(0).toUpperCase() + response.data.status.slice(1));
+
+                            // Remove the buttons or disable them
+                            $btn.closest("td").html("<span class=\"b2b-status-badge b2b-status-" + response.data.status + "\">" + response.data.status.charAt(0).toUpperCase() + response.data.status.slice(1) + "</span>");
+                        } else {
+                            alert("Error: " + response.data);
+                        }
+                    },
+                    error: function() {
+                        alert("Error: Failed to update quote. Please try again.");
+                    },
+                    complete: function() {
+                        $btn.removeClass("processing").text(action === "approve" ? "' . esc_js(__('Approve', 'b2b-commerce')) . '" : "' . esc_js(__('Decline', 'b2b-commerce')) . '");
+                    }
+                });
+            });
+
+            $(".b2b-delete-quote").on("click", function() {
+                var $btn = $(this);
+                if ($btn.hasClass("processing")) {
+                    return false;
+                }
+
+                var index = $btn.data("index");
+
+                if (!confirm("Are you sure you want to delete this quote? This action cannot be undone.")) {
+                    return false;
+                }
+
+                $btn.addClass("processing").text("Deleting...");
+
+                $.ajax({
+                    url: ajaxurl,
+                    type: "POST",
+                    data: {
+                        action: "b2b_delete_quote_ajax",
+                        quote_index: index,
+                        nonce: "' . wp_create_nonce('b2b_delete_quote_ajax') . '"
+                    },
+                    success: function(response) {
+                        if (response.success) {
+                            // Show success message
+                            var notice = $("<div class=\"notice notice-success is-dismissible\"><p><strong>Success!</strong> Quote has been deleted.</p></div>");
+                            $(".b2b-admin-header").after(notice);
+
+                            // Remove the entire row
+                            $btn.closest("tr").fadeOut(300, function() {
+                                $(this).remove();
+                            });
+                        } else {
+                            alert("Error: " + response.data);
+                        }
+                    },
+                    error: function() {
+                        alert("Error: Failed to delete quote. Please try again.");
+                    },
+                    complete: function() {
+                        $btn.removeClass("processing").text("Delete");
+                    }
+                });
+            });
+        });
+        </script>';
+
+            $this->render_admin_wrapper('b2b-quotes', $content);
         }
 
-        // Product Inquiries upgrade page
-        public function inquiries_upgrade_page()
+        // Product Inquiries admin list
+        public function inquiries_page()
         {
             if (! current_user_can('manage_options')) {
                 return;
             }
 
-            $content = '<div class="b2b-admin-header"><h1><span class="icon dashicons dashicons-format-chat"></span>' . __('Product Inquiries', 'b2b-commerce') . '</h1><p>' . __('Product inquiries management is available in B2B Commerce.', 'b2b-commerce') . '</p></div>';
+            $inquiries = get_option('b2b_product_inquiries', []);
+            $content   = '<div class="b2b-admin-header"><h1><span class="icon dashicons dashicons-format-chat"></span>Product Inquiries</h1><p>Manage incoming product inquiries.</p></div>';
+            $content .= '<div class="b2b-admin-card">';
+            if (empty($inquiries)) {
+                $content .= '<p>No product inquiries found.</p>';
+            } else {
+                $content .= '<table class="b2b-admin-table"><thead><tr><th style="width: 120px;">Date</th><th style="width: 180px;">Email</th><th style="width: 150px;">Product</th><th style="width: 400px;">Message</th><th style="width: 100px;">Status</th><th style="width: 120px; text-align: center;">Actions</th></tr></thead><tbody>';
+                foreach ($inquiries as $index => $inquiry) {
+                    $product = function_exists('wc_get_product') ? wc_get_product($inquiry['product_id']) : null;
+                    $content .= '<tr>';
+                    $content .= '<td>' . esc_html($inquiry['date'] ?? '') . '</td>';
+                    $content .= '<td>' . esc_html($inquiry['email'] ?? '') . '</td>';
+                    $content .= '<td>' . esc_html($product ? $product->get_name() : ('#' . ($inquiry['product_id'] ?? ''))) . '</td>';
+                    $content .= '<td><div class="message-content">' . esc_html($inquiry['message'] ?? '') . '</div></td>';
+                    $status       = $inquiry['status'] ?? 'pending';
+                    $status_class = 'b2b-status-' . $status;
+                    $content .= '<td><span class="b2b-status-badge ' . $status_class . '">' . esc_html(ucfirst($status)) . '</span></td>';
+                    $content .= '<td class="actions-cell">';
+                    if (($inquiry['status'] ?? 'pending') === 'pending') {
+                        $content .= '<button type="button" class="b2b-respond-btn" data-index="' . $index . '">' . __('Respond', 'b2b-commerce') . '</button>';
+                        $content .= '<button type="button" class="b2b-close-btn" data-index="' . $index . '">' . __('Close', 'b2b-commerce') . '</button>';
+                    } elseif (($inquiry['status'] ?? 'pending') === 'responded') {
+                        $content .= '<button type="button" class="b2b-view-response-btn" data-index="' . $index . '" data-response="' . esc_attr($inquiry['admin_response'] ?? '') . '" data-responded-date="' . esc_attr($inquiry['responded_date'] ?? '') . '" data-responded-by="' . esc_attr(get_userdata($inquiry['responded_by'] ?? 0)->display_name ?? 'Admin') . '">' . __('View Response', 'b2b-commerce') . '</button>';
+                        $content .= '<button type="button" class="b2b-close-btn" data-index="' . $index . '">' . __('Close', 'b2b-commerce') . '</button>';
+                    } elseif (($inquiry['status'] ?? 'pending') === 'closed') {
+                        $content .= '<button type="button" class="b2b-view-response-btn" data-index="' . $index . '" data-response="' . esc_attr($inquiry['admin_response'] ?? '') . '" data-responded-date="' . esc_attr($inquiry['responded_date'] ?? '') . '" data-responded-by="' . esc_attr(get_userdata($inquiry['responded_by'] ?? 0)->display_name ?? 'Admin') . '">' . __('View Response', 'b2b-commerce') . '</button>';
+                        $content .= '<span class="b2b-status-badge b2b-status-closed">' . __('Closed', 'b2b-commerce') . '</span>';
+                    }
 
-            $content .= '<div class="b2b-admin-card" style="text-align: center; padding: 40px;">
-                <div style="font-size: 48px; color: #0073aa; margin-bottom: 20px;">
-                    <span class="dashicons dashicons-star-filled"></span>
-                </div>
-                <h2 style="color: #0073aa; margin-bottom: 20px;">' . __('Upgrade to B2B Commerce', 'b2b-commerce') . '</h2>
-                <p style="font-size: 16px; color: #666; margin-bottom: 30px;">' . __('Get access to advanced product inquiry features:', 'b2b-commerce') . '</p>
-                
-                <div style="text-align: left; max-width: 600px; margin: 0 auto;">
-                    <ul style="list-style: none; padding: 0;">
-                        <li style="padding: 10px 0; border-bottom: 1px solid #eee;">
-                            <span class="dashicons dashicons-yes" style="color: #4caf50; margin-right: 10px;"></span>
-                            ' . __('Product Inquiry Management', 'b2b-commerce') . '
-                        </li>
-                        <li style="padding: 10px 0; border-bottom: 1px solid #eee;">
-                            <span class="dashicons dashicons-yes" style="color: #4caf50; margin-right: 10px;"></span>
-                            ' . __('Inquiry Response System', 'b2b-commerce') . '
-                        </li>
-                        <li style="padding: 10px 0; border-bottom: 1px solid #eee;">
-                            <span class="dashicons dashicons-yes" style="color: #4caf50; margin-right: 10px;"></span>
-                            ' . __('Email Notifications for Inquiries', 'b2b-commerce') . '
-                        </li>
-                        <li style="padding: 10px 0; border-bottom: 1px solid #eee;">
-                            <span class="dashicons dashicons-yes" style="color: #4caf50; margin-right: 10px;"></span>
-                            ' . __('Inquiry Status Tracking', 'b2b-commerce') . '
-                        </li>
-                        <li style="padding: 10px 0; border-bottom: 1px solid #eee;">
-                            <span class="dashicons dashicons-yes" style="color: #4caf50; margin-right: 10px;"></span>
-                            ' . __('Customer Communication History', 'b2b-commerce') . '
-                        </li>
-                        <li style="padding: 10px 0; border-bottom: 1px solid #eee;">
-                            <span class="dashicons dashicons-yes" style="color: #4caf50; margin-right: 10px;"></span>
-                            ' . __('Inquiry Analytics & Reporting', 'b2b-commerce') . '
-                        </li>
-                    </ul>
-                </div>
-                
-                <div style="margin-top: 30px;">
-                    <a href="#" class="button button-primary button-hero" style="font-size: 16px;">
-                        ' . __('Upgrade to Pro', 'b2b-commerce') . '
-                    </a>
-                </div>
-            </div>';
+                    // Add delete button for all inquiries
+                    $content .= '<button type="button" class="b2b-delete-btn" data-index="' . $index . '">' . __('Delete', 'b2b-commerce') . '</button>';
+                    $content .= '</td>';
+                    $content .= '</tr>';
+                }
+                $content .= '</tbody></table>';
+            }
+            $content .= '</div>';
 
-            $this->render_admin_wrapper('b2b-inquiries-upgrade', $content);
+            // Add response modal
+            $content .= '<div id="b2b-response-modal" style="display:none;" class="b2b-modal">';
+            $content .= '<div class="b2b-modal-content">';
+            $content .= '<span class="b2b-modal-close">&times;</span>';
+            $content .= '<h3>' . __('Respond to Inquiry', 'b2b-commerce') . '</h3>';
+            $content .= '<form method="post" action="' . admin_url('admin-post.php') . '">';
+            $content .= '<input type="hidden" name="action" value="b2b_update_inquiry">';
+            $content .= wp_nonce_field('b2b_update_inquiry', '_wpnonce', true, false);
+            $content .= '<input type="hidden" name="inquiry_index" id="inquiry_index">';
+            $content .= '<input type="hidden" name="status" id="inquiry_status" value="responded">';
+            $content .= '<p><label>' . __('Your Response:', 'b2b-commerce') . '<br><textarea class="b2b-admin-textarea" name="admin_response" rows="5" style="width:100%;" required></textarea></label></p>';
+            $content .= '<p><small style="color: #666; font-style: italic;">' . __('Note: Email notifications are disabled on localhost. Response will be saved but not sent via email.', 'b2b-commerce') . '</small></p>';
+            $content .= '<p><button type="submit" class="b2b-admin-btn">' . __('Save Response', 'b2b-commerce') . '</button></p>';
+            $content .= '</form>';
+            $content .= '</div>';
+            $content .= '</div>';
+
+            // Add view response modal
+            $content .= '<div id="b2b-view-response-modal" style="display:none;" class="b2b-modal">';
+            $content .= '<div class="b2b-modal-content">';
+            $content .= '<span class="b2b-modal-close">&times;</span>';
+            $content .= '<h3>' . __('View Response', 'b2b-commerce') . '</h3>';
+            $content .= '<div id="response-content" style="background: #f8f9fa; padding: 15px; border-radius: 4px; margin-bottom: 20px;"></div>';
+            $content .= '<p><button type="button" class="b2b-admin-btn" onclick="$(\'#b2b-view-response-modal\').hide();">' . __('Close', 'b2b-commerce') . '</button></p>';
+            $content .= '</div>';
+            $content .= '</div>';
+
+            // Add delete confirmation modal
+            $content .= '<div id="b2b-delete-modal" style="display:none;" class="b2b-modal">';
+            $content .= '<div class="b2b-modal-content">';
+            $content .= '<span class="b2b-modal-close">&times;</span>';
+            $content .= '<h3>' . __('Delete Inquiry', 'b2b-commerce') . '</h3>';
+            $content .= '<p>' . __('Are you sure you want to delete this inquiry? This action cannot be undone.', 'b2b-commerce') . '</p>';
+            $content .= '<form method="post" action="' . admin_url('admin-post.php') . '">';
+            $content .= '<input type="hidden" name="action" value="b2b_delete_inquiry">';
+            $content .= wp_nonce_field('b2b_delete_inquiry', '_wpnonce', true, false);
+            $content .= '<input type="hidden" name="inquiry_index" id="delete_inquiry_index">';
+            $content .= '<p><button type="submit" class="b2b-admin-btn b2b-admin-btn-danger">' . __('Delete', 'b2b-commerce') . '</button> <button type="button" class="b2b-admin-btn" onclick="$(\'#b2b-delete-modal\').hide();">' . __('Cancel', 'b2b-commerce') . '</button></p>';
+            $content .= '</form>';
+            $content .= '</div>';
+            $content .= '</div>';
+
+            // Add JavaScript for modal functionality
+            $content .= '<script>
+        jQuery(function($){
+            $(".b2b-respond-btn").on("click", function(){
+                var index = $(this).data("index");
+                $("#inquiry_index").val(index);
+                $("#inquiry_status").val("responded");
+                $("#b2b-response-modal").show();
+            });
+
+            $(".b2b-view-response-btn").on("click", function(){
+                var index = $(this).data("index");
+                var response = $(this).data("response");
+                var respondedDate = $(this).data("responded-date");
+                var respondedBy = $(this).data("responded-by");
+
+                var content = "<strong>' . esc_js(__('Response:', 'b2b-commerce')) . '</strong><br>" + response + "<br><br>";
+                content += "<strong>' . esc_js(__('Responded on:', 'b2b-commerce')) . '</strong> " + respondedDate + "<br>";
+                content += "<strong>' . esc_js(__('Responded by:', 'b2b-commerce')) . '</strong> " + respondedBy;
+
+                $("#response-content").html(content);
+                $("#b2b-view-response-modal").show();
+            });
+
+            $(".b2b-close-btn").on("click", function(){
+                var index = $(this).data("index");
+                $("#inquiry_index").val(index);
+                $("#inquiry_status").val("closed");
+                $("input[name=admin_response]").val("' . esc_js(__('Inquiry closed by admin.', 'b2b-commerce')) . '");
+                $("form").submit();
+            });
+
+            $(".b2b-delete-btn").on("click", function(){
+                var index = $(this).data("index");
+                $("#delete_inquiry_index").val(index);
+                $("#b2b-delete-modal").show();
+            });
+
+            $(".b2b-modal-close").on("click", function(){
+                $(this).closest(".b2b-modal").hide();
+            });
+
+            // Close modal when clicking outside
+            $(".b2b-modal").on("click", function(e){
+                if (e.target === this) {
+                    $(this).hide();
+                }
+            });
+        });
+        </script>';
+
+            $this->render_admin_wrapper('b2b-inquiries', $content);
         }
 
         // Old quotes_page method - replaced with upgrade page
@@ -1821,95 +2082,6 @@ Best regards,
             $this->render_admin_wrapper('b2b-quotes', $content);
         }
 
-        // Product Inquiries admin list
-        public function inquiries_page()
-        {
-            if (! current_user_can('manage_options')) {
-                return;
-            }
-
-            $content   = '<div class="b2b-admin-header"><h1><span class="icon dashicons dashicons-format-chat"></span>' . esc_html__('Product Inquiries', 'b2b-commerce') . '</h1><p>' . esc_html__('Manage incoming product inquiries.', 'b2b-commerce') . '</p></div>';
-            $content .= '<div class="b2b-admin-card">';
-            if (empty($inquiries)) {
-                $content .= '<p>' . esc_html__('No product inquiries found.', 'b2b-commerce') . '</p>';
-            } else {
-                $content .= '<table class="b2b-admin-table"><thead><tr><th style="width: 120px;">' . esc_html__('Date', 'b2b-commerce') . '</th><th style="width: 180px;">' . esc_html__('Email', 'b2b-commerce') . '</th><th style="width: 150px;">' . esc_html__('Product', 'b2b-commerce') . '</th><th style="width: 400px;">' . esc_html__('Message', 'b2b-commerce') . '</th><th style="width: 100px;">' . esc_html__('Status', 'b2b-commerce') . '</th><th style="width: 120px; text-align: center;">' . esc_html__('Actions', 'b2b-commerce') . '</th></tr></thead><tbody>';
-                foreach ($inquiries as $index => $inquiry) {
-                    $product = function_exists('wc_get_product') ? wc_get_product($inquiry['product_id']) : null;
-                    $content .= '<tr>';
-                    $content .= '<td>' . esc_html($inquiry['date'] ?? '') . '</td>';
-                    $content .= '<td>' . esc_html($inquiry['email'] ?? '') . '</td>';
-                    $content .= '<td>' . esc_html($product ? $product->get_name() : ('#' . ($inquiry['product_id'] ?? ''))) . '</td>';
-                    $content .= '<td><div class="message-content">' . esc_html($inquiry['message'] ?? '') . '</div></td>';
-                    $status       = $inquiry['status'] ?? 'pending';
-                    $status_class = 'b2b-status-' . $status;
-                    $content .= '<td><span class="b2b-status-badge ' . $status_class . '">' . esc_html(ucfirst($status)) . '</span></td>';
-                    $content .= '<td class="actions-cell">';
-                    if (($inquiry['status'] ?? 'pending') === 'pending') {
-                        $content .= '<button type="button" class="b2b-respond-btn" data-index="' . $index . '">' . esc_html__('Respond', 'b2b-commerce') . '</button>';
-                        $content .= '<button type="button" class="b2b-close-btn" data-index="' . $index . '">' . esc_html__('Close', 'b2b-commerce') . '</button>';
-                    } elseif (($inquiry['status'] ?? 'pending') === 'responded') {
-                        $content .= '<button type="button" class="b2b-view-response-btn" data-index="' . $index . '" data-response="' . esc_attr($inquiry['admin_response'] ?? '') . '" data-responded-date="' . esc_attr($inquiry['responded_date'] ?? '') . '" data-responded-by="' . esc_attr(get_userdata($inquiry['responded_by'] ?? 0)->display_name ?? 'Admin') . '">' . esc_html__('View Response', 'b2b-commerce') . '</button>';
-                        $content .= '<button type="button" class="b2b-close-btn" data-index="' . $index . '">' . esc_html__('Close', 'b2b-commerce') . '</button>';
-                    } elseif (($inquiry['status'] ?? 'pending') === 'closed') {
-                        $content .= '<button type="button" class="b2b-view-response-btn" data-index="' . $index . '" data-response="' . esc_attr($inquiry['admin_response'] ?? '') . '" data-responded-date="' . esc_attr($inquiry['responded_date'] ?? '') . '" data-responded-by="' . esc_attr(get_userdata($inquiry['responded_by'] ?? 0)->display_name ?? 'Admin') . '">' . esc_html__('View Response', 'b2b-commerce') . '</button>';
-                        $content .= '<span class="b2b-status-badge b2b-status-closed">' . esc_html__('Closed', 'b2b-commerce') . '</span>';
-                    }
-
-                    // Add delete button for all inquiries
-                    $content .= '<button type="button" class="b2b-delete-btn" data-index="' . $index . '">' . esc_html__('Delete', 'b2b-commerce') . '</button>';
-                    $content .= '</td>';
-                    $content .= '</tr>';
-                }
-                $content .= '</tbody></table>';
-            }
-            $content .= '</div>';
-
-            // Add response modal
-            $content .= '<div id="b2b-response-modal" style="display:none;" class="b2b-modal">';
-            $content .= '<div class="b2b-modal-content">';
-            $content .= '<span class="b2b-modal-close">&times;</span>';
-            $content .= '<h3>' . esc_html__('Respond to Inquiry', 'b2b-commerce') . '</h3>';
-            $content .= '<form method="post" action="' . admin_url('admin-post.php') . '">';
-            $content .= '<input type="hidden" name="action" value="b2b_update_inquiry">';
-            $content .= wp_nonce_field('b2b_update_inquiry', '_wpnonce', true, false);
-            $content .= '<input type="hidden" name="inquiry_index" id="inquiry_index">';
-            $content .= '<input type="hidden" name="status" id="inquiry_status" value="responded">';
-            $content .= '<p><label>' . __('Your Response:', 'b2b-commerce') . '<br><textarea class="b2b-admin-textarea" name="admin_response" rows="5" style="width:100%;" required></textarea></label></p>';
-            $content .= '<p><small style="color: #666; font-style: italic;">' . __('Note: Email notifications are disabled on localhost. Response will be saved but not sent via email.', 'b2b-commerce') . '</small></p>';
-            $content .= '<p><button type="submit" class="b2b-admin-btn">' . __('Save Response', 'b2b-commerce') . '</button></p>';
-            $content .= '</form>';
-            $content .= '</div>';
-            $content .= '</div>';
-
-            // Add view response modal
-            $content .= '<div id="b2b-view-response-modal" style="display:none;" class="b2b-modal">';
-            $content .= '<div class="b2b-modal-content">';
-            $content .= '<span class="b2b-modal-close">&times;</span>';
-            $content .= '<h3>' . __('View Response', 'b2b-commerce') . '</h3>';
-            $content .= '<div id="response-content" style="background: #f8f9fa; padding: 24px; border-radius: 4px; margin-bottom: 20px;"></div>';
-            $content .= '<p><button type="button" class="b2b-admin-btn" onclick="$(\'#b2b-view-response-modal\').hide();">' . __('Close', 'b2b-commerce') . '</button></p>';
-            $content .= '</div>';
-            $content .= '</div>';
-
-            // Add delete confirmation modal
-            $content .= '<div id="b2b-delete-modal" style="display:none;" class="b2b-modal">';
-            $content .= '<div class="b2b-modal-content">';
-            $content .= '<span class="b2b-modal-close">&times;</span>';
-            $content .= '<h3>' . __('Delete Inquiry', 'b2b-commerce') . '</h3>';
-            $content .= '<p>' . __('Are you sure you want to delete this inquiry? This action cannot be undone.', 'b2b-commerce') . '</p>';
-            $content .= '<form method="post" action="' . admin_url('admin-post.php') . '">';
-            $content .= '<input type="hidden" name="action" value="b2b_delete_inquiry">';
-            $content .= wp_nonce_field('b2b_delete_inquiry', '_wpnonce', true, false);
-            $content .= '<input type="hidden" name="inquiry_index" id="delete_inquiry_index">';
-            $content .= '<p><button type="submit" class="b2b-admin-btn b2b-admin-btn-danger">' . __('Delete', 'b2b-commerce') . '</button> <button type="button" class="b2b-admin-btn" onclick="$(\'#b2b-delete-modal\').hide();">' . __('Cancel', 'b2b-commerce') . '</button></p>';
-            $content .= '</form>';
-            $content .= '</div>';
-            $content .= '</div>';
-
-
-            $this->render_admin_wrapper('b2b-inquiries', $content);
-        }
 
         // Handle quote status updates
         public function handle_update_quote()

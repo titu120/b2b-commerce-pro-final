@@ -1010,6 +1010,123 @@ add_action('wp_ajax_nopriv_b2b_calculate_bulk_price', function() {
     wp_send_json_error(esc_html__('Please log in to calculate bulk prices', 'b2b-commerce'));
 });
 
+// AJAX handler for quote updates
+add_action('wp_ajax_b2b_update_quote_ajax', function() {
+    if (!current_user_can('manage_options')) {
+        wp_send_json_error(esc_html__('Unauthorized', 'b2b-commerce'));
+    }
+    
+    $nonce = isset($_POST['nonce']) ? sanitize_text_field(wp_unslash($_POST['nonce'])) : '';
+    if (!$nonce || !wp_verify_nonce($nonce, 'b2b_update_quote_ajax')) {
+        wp_send_json_error(esc_html__('Security check failed', 'b2b-commerce'));
+    }
+    
+    $index = isset($_POST['quote_index']) ? absint(wp_unslash($_POST['quote_index'])) : -1;
+    $status = isset($_POST['status']) ? sanitize_text_field(wp_unslash($_POST['status'])) : '';
+    
+    if ($index < 0 || !$status) {
+        wp_send_json_error(esc_html__('Invalid data', 'b2b-commerce'));
+    }
+    
+    $quotes = get_option('b2b_quote_requests', []);
+    if (!isset($quotes[$index])) {
+        wp_send_json_error(esc_html__('Quote not found', 'b2b-commerce'));
+    }
+    
+    $quotes[$index]['status'] = $status;
+    $quotes[$index]['updated_date'] = current_time('mysql');
+    $quotes[$index]['updated_by'] = get_current_user_id();
+    
+    $result = update_option('b2b_quote_requests', $quotes);
+    
+    if ($result) {
+        wp_send_json_success([
+            'message' => esc_html__('Quote updated successfully', 'b2b-commerce'),
+            'status' => $status
+        ]);
+    } else {
+        wp_send_json_error(esc_html__('Failed to update quote', 'b2b-commerce'));
+    }
+});
+
+// AJAX handler for inquiry updates
+add_action('wp_ajax_b2b_update_inquiry_ajax', function() {
+    if (!current_user_can('manage_options')) {
+        wp_send_json_error(esc_html__('Unauthorized', 'b2b-commerce'));
+    }
+    
+    $nonce = isset($_POST['nonce']) ? sanitize_text_field(wp_unslash($_POST['nonce'])) : '';
+    if (!$nonce || !wp_verify_nonce($nonce, 'b2b_update_inquiry')) {
+        wp_send_json_error(esc_html__('Security check failed', 'b2b-commerce'));
+    }
+    
+    $index = isset($_POST['inquiry_index']) ? absint(wp_unslash($_POST['inquiry_index'])) : -1;
+    $status = isset($_POST['status']) ? sanitize_text_field(wp_unslash($_POST['status'])) : '';
+    $admin_response = isset($_POST['admin_response']) ? sanitize_textarea_field(wp_unslash($_POST['admin_response'])) : '';
+    
+    if ($index < 0 || !$status) {
+        wp_send_json_error(esc_html__('Invalid data', 'b2b-commerce'));
+    }
+    
+    $inquiries = get_option('b2b_product_inquiries', []);
+    if (!isset($inquiries[$index])) {
+        wp_send_json_error(esc_html__('Inquiry not found', 'b2b-commerce'));
+    }
+    
+    $inquiries[$index]['status'] = $status;
+    $inquiries[$index]['admin_response'] = $admin_response;
+    $inquiries[$index]['responded_date'] = current_time('mysql');
+    $inquiries[$index]['responded_by'] = get_current_user_id();
+    
+    $result = update_option('b2b_product_inquiries', $inquiries);
+    
+    if ($result) {
+        wp_send_json_success([
+            'message' => esc_html__('Inquiry updated successfully', 'b2b-commerce'),
+            'status' => $status
+        ]);
+    } else {
+        wp_send_json_error(esc_html__('Failed to update inquiry', 'b2b-commerce'));
+    }
+});
+
+// AJAX handler for inquiry deletion
+add_action('wp_ajax_b2b_delete_inquiry_ajax', function() {
+    if (!current_user_can('manage_options')) {
+        wp_send_json_error(esc_html__('Unauthorized', 'b2b-commerce'));
+    }
+    
+    $nonce = isset($_POST['nonce']) ? sanitize_text_field(wp_unslash($_POST['nonce'])) : '';
+    if (!$nonce || !wp_verify_nonce($nonce, 'b2b_delete_inquiry')) {
+        wp_send_json_error(esc_html__('Security check failed', 'b2b-commerce'));
+    }
+    
+    $index = isset($_POST['inquiry_index']) ? absint(wp_unslash($_POST['inquiry_index'])) : -1;
+    
+    if ($index < 0) {
+        wp_send_json_error(esc_html__('Invalid inquiry index', 'b2b-commerce'));
+    }
+    
+    $inquiries = get_option('b2b_product_inquiries', []);
+    if (!isset($inquiries[$index])) {
+        wp_send_json_error(esc_html__('Inquiry not found', 'b2b-commerce'));
+    }
+    
+    // Remove the inquiry from the array
+    unset($inquiries[$index]);
+    
+    // Reindex the array to maintain sequential keys
+    $inquiries = array_values($inquiries);
+    
+    $result = update_option('b2b_product_inquiries', $inquiries);
+    
+    if ($result) {
+        wp_send_json_success(esc_html__('Inquiry deleted successfully', 'b2b-commerce'));
+    } else {
+        wp_send_json_error(esc_html__('Failed to delete inquiry', 'b2b-commerce'));
+    }
+});
+
 // B2B Registration AJAX handler for non-logged-in users
 add_action('wp_ajax_nopriv_b2b_register_user', function() {
     // Check if user is already logged in
@@ -1444,6 +1561,9 @@ add_action('admin_enqueue_scripts', function($hook) {
             'quote_delete_nonce' => wp_create_nonce('b2b_delete_quote_ajax'),
             'quote_request_nonce' => wp_create_nonce('b2b_quote_request_nonce'),
             'product_inquiry_nonce' => wp_create_nonce('b2b_product_inquiry_nonce'),
+            'update_quote_nonce' => wp_create_nonce('b2b_update_quote_ajax'),
+            'update_inquiry_nonce' => wp_create_nonce('b2b_update_inquiry'),
+            'delete_inquiry_nonce' => wp_create_nonce('b2b_delete_inquiry'),
             'strings' => array(
                 'confirm_approve_user' => esc_html__('Are you sure you want to approve this user?', 'b2b-commerce'),
                 'confirm_reject_user' => esc_html__('Are you sure you want to reject this user?', 'b2b-commerce'),

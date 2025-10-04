@@ -355,9 +355,31 @@ jQuery(document).ready(function($) {
     });
 
     // Quote request functionality
-    $(document).on('click', '.b2b-quote-btn', function() {
-        var form = $(this).siblings('.b2b-quote-form');
-        form.slideToggle();
+    $(document).on('click', '.b2b-quote-btn', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        
+        var $this = $(this);
+        var quoteForm = $this.siblings('.b2b-quote-form');
+        var inquiryForm = $this.siblings('.b2b-inquiry-form');
+        
+        console.log('Quote button clicked');
+        console.log('Quote form visible:', quoteForm.is(':visible'));
+        
+        // Close inquiry form if open
+        if (inquiryForm.is(':visible')) {
+            inquiryForm.fadeOut(300);
+        }
+        
+        // Toggle quote form
+        if (quoteForm.is(':visible')) {
+            quoteForm.fadeOut(300);
+        } else {
+            // Small delay to ensure proper state
+            setTimeout(function() {
+                quoteForm.fadeIn(300);
+            }, 50);
+        }
     });
 
     $(document).on('click', '.submit-quote', function() {
@@ -398,13 +420,35 @@ jQuery(document).ready(function($) {
     });
 
     $(document).on('click', '.cancel-quote', function() {
-        $(this).closest('.b2b-quote-form').slideUp();
+        $(this).closest('.b2b-quote-form').fadeOut(300);
     });
 
     // Product Inquiry functionality
-    $(document).on('click', '.b2b-inquiry-btn', function() {
-        var form = $(this).siblings('.b2b-inquiry-form');
-        form.slideToggle();
+    $(document).on('click', '.b2b-inquiry-btn', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        
+        var $this = $(this);
+        var inquiryForm = $this.siblings('.b2b-inquiry-form');
+        var quoteForm = $this.siblings('.b2b-quote-form');
+        
+        console.log('Inquiry button clicked');
+        console.log('Inquiry form visible:', inquiryForm.is(':visible'));
+        
+        // Close quote form if open
+        if (quoteForm.is(':visible')) {
+            quoteForm.fadeOut(300);
+        }
+        
+        // Toggle inquiry form
+        if (inquiryForm.is(':visible')) {
+            inquiryForm.fadeOut(300);
+        } else {
+            // Small delay to ensure proper state
+            setTimeout(function() {
+                inquiryForm.fadeIn(300);
+            }, 50);
+        }
     });
 
     $(document).on('click', '.submit-inquiry', function() {
@@ -438,7 +482,7 @@ jQuery(document).ready(function($) {
     });
 
     $(document).on('click', '.cancel-inquiry', function() {
-        $(this).closest('.b2b-inquiry-form').slideUp();
+        $(this).closest('.b2b-inquiry-form').fadeOut(300);
     });
 
     // Bulk pricing calculator functionality

@@ -526,7 +526,7 @@ class AdvancedFeatures {
         }
         
         $user = wp_get_current_user();
-        echo '<button class="button b2b-inquiry-btn" data-product-id="' . esc_attr( $product->get_id() ) . '">';
+        echo '<button type="button" class="button b2b-inquiry-btn" data-product-id="' . esc_attr( $product->get_id() ) . '">';
         echo '<span class="dashicons dashicons-format-chat"></span> ' . esc_html__('Product Inquiry', 'b2b-commerce');
         echo '</button>';
         echo '<div class="b2b-inquiry-form" style="display: none;">';

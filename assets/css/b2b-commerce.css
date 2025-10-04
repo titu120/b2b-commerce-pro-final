@@ -1,5 +1,115 @@
 /* B2B Commerce Frontend Styles - Free Version */
 
+/* Quote and Inquiry Forms */
+.b2b-buttons-container {
+    margin: 20px 0;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.b2b-quote-btn, .b2b-inquiry-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 15px;
+    background: #0073aa;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+    text-decoration: none;
+    transition: background-color 0.3s ease;
+}
+
+.b2b-quote-btn:hover, .b2b-inquiry-btn:hover {
+    background: #005a87;
+    color: white;
+}
+
+.b2b-quote-form, .b2b-inquiry-form {
+    display: none;
+    margin-top: 15px;
+    padding: 20px;
+    background: #f8f9fa;
+    border: 1px solid #dee2e6;
+    border-radius: 4px;
+    position: relative;
+    z-index: 10;
+}
+
+.b2b-quote-form.show, .b2b-inquiry-form.show {
+    display: block;
+}
+
+.b2b-quote-form h4, .b2b-inquiry-form h4 {
+    margin: 0 0 15px 0;
+    color: #333;
+    font-size: 16px;
+}
+
+.b2b-quote-form p, .b2b-inquiry-form p {
+    margin: 0 0 15px 0;
+}
+
+.b2b-quote-form label, .b2b-inquiry-form label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: 600;
+    color: #333;
+}
+
+.b2b-quote-form input, .b2b-quote-form textarea,
+.b2b-inquiry-form input, .b2b-inquiry-form textarea {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font-size: 14px;
+    box-sizing: border-box;
+}
+
+.b2b-quote-form textarea, .b2b-inquiry-form textarea {
+    min-height: 80px;
+    resize: vertical;
+}
+
+.b2b-form-buttons {
+    display: flex;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.b2b-form-buttons .button {
+    padding: 8px 16px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+    text-decoration: none;
+    display: inline-block;
+}
+
+.b2b-form-buttons .button-primary {
+    background: #0073aa;
+    color: white;
+}
+
+.b2b-form-buttons .button-primary:hover {
+    background: #005a87;
+}
+
+.b2b-form-buttons .button:not(.button-primary) {
+    background: #f0f0f0;
+    color: #333;
+    border: 1px solid #ccc;
+}
+
+.b2b-form-buttons .button:not(.button-primary):hover {
+    background: #e0e0e0;
+}
+
 /* PASSWORD TOGGLE STYLES */
 .b2b-registration-form .password-toggle {
     background: #f0f0f0 !important;
