@@ -1,0 +1,3126 @@
+<?php
+    namespace B2B;
+
+    if (! defined('ABSPATH')) {
+        exit;
+    }
+
+    class AdminPanel
+    {
+        public function __construct()
+        {
+            add_action('admin_menu', [$this, 'add_admin_menu']);
+            add_action('admin_notices', [$this, 'show_admin_notifications']);
+            add_action('wp_ajax_b2b_dismiss_notification', [$this, 'dismiss_notification']);
+            add_action('admin_post_b2b_update_quote', [$this, 'handle_update_quote']);
+            add_action('wp_ajax_b2b_update_quote_ajax', [$this, 'handle_update_quote_ajax']);
+            add_action('admin_post_b2b_update_inquiry', [$this, 'handle_update_inquiry']);
+            add_action('admin_post_b2b_delete_inquiry', [$this, 'handle_delete_inquiry']);
+            add_action('admin_post_b2b_migrate_quotes', [$this, 'handle_migrate_quotes']);
+            add_action('admin_enqueue_scripts', [$this, 'enqueue_admin_assets']);
+        }
+
+        // Enqueue admin assets
+        public function enqueue_admin_assets($hook) {
+            // Only load on B2B admin pages
+            if (strpos($hook, 'b2b-') === false) {
+                return;
+            }
+            
+            wp_enqueue_script(
+                'b2b-admin-forms',
+                B2B_COMMERCE_URL . 'assets/js/b2b-admin-forms.js',
+                ['jquery'],
+                B2B_COMMERCE_VERSION,
+                true
+            );
+        }
+
+        // Add main admin menu and submenus
+        public function add_admin_menu()
+        {
+            add_menu_page(
+                esc_html__('B2B Commerce', 'b2b-commerce'),
+                esc_html__('B2B Commerce', 'b2b-commerce'),
+                'manage_options',
+                'b2b-dashboard',
+                [$this, 'dashboard_page'],
+                'dashicons-store',
+                30
+            );
+
+            // Dashboard is the main page, so we don't need a duplicate submenu
+            // The main menu page will show the dashboard content
+
+            add_submenu_page(
+                'b2b-dashboard',
+                esc_html__('User Management', 'b2b-commerce'),
+                esc_html__('User Management', 'b2b-commerce'),
+                'manage_options',
+                'b2b-users',
+                [$this, 'user_management_page']
+            );
+
+            add_submenu_page(
+                'b2b-dashboard',
+                esc_html__('Add B2B User', 'b2b-commerce'),
+                esc_html__('Add B2B User', 'b2b-commerce'),
+                'manage_options',
+                'b2b-add-user',
+                [$this, 'add_b2b_user_page']
+            );
+
+            add_submenu_page(
+                'b2b-dashboard',
+                esc_html__('Pricing Rules', 'b2b-commerce'),
+                esc_html__('Pricing Rules', 'b2b-commerce'),
+                'manage_options',
+                'b2b-pricing',
+                [$this, 'pricing_page']
+            );
+
+            add_submenu_page(
+                'b2b-dashboard',
+                esc_html__('Order Management', 'b2b-commerce'),
+                esc_html__('Order Management', 'b2b-commerce'),
+                'manage_options',
+                'b2b-orders',
+                [$this, 'order_management_page']
+            );
+
+            // Quotes Management
+            add_submenu_page(
+                'b2b-dashboard',
+                esc_html__('Quotes (Pro)', 'b2b-commerce'),
+                esc_html__('Quotes (Pro)', 'b2b-commerce'),
+                'manage_options',
+                'b2b-quotes-upgrade',
+                [$this, 'quotes_upgrade_page']
+            );
+
+            // Product Inquiries Management
+            add_submenu_page(
+                'b2b-dashboard',
+                esc_html__('Product Inquiries (Pro)', 'b2b-commerce'),
+                esc_html__('Product Inquiries (Pro)', 'b2b-commerce'),
+                'manage_options',
+                'b2b-inquiries-upgrade',
+                [$this, 'inquiries_upgrade_page']
+            );
+
+            // Catalog Mode
+            add_submenu_page(
+                'b2b-dashboard',
+                esc_html__('Catalog Mode', 'b2b-commerce'),
+                esc_html__('Catalog Mode', 'b2b-commerce'),
+                'manage_options',
+                'b2b-catalog',
+                [$this, 'catalog_mode_page']
+            );
+
+            // Checkout Controls
+            add_submenu_page(
+                'b2b-dashboard',
+                esc_html__('Checkout Controls', 'b2b-commerce'),
+                esc_html__('Checkout Controls', 'b2b-commerce'),
+                'manage_options',
+                'b2b-checkout-controls',
+                [$this, 'checkout_controls_page']
+            );
+
+            // VAT Settings
+            add_submenu_page(
+                'b2b-dashboard',
+                esc_html__('Email Templates', 'b2b-commerce'),
+                esc_html__('Email Templates', 'b2b-commerce'),
+                'manage_options',
+                'b2b-emails',
+                [$this, 'email_templates_page']
+            );
+
+            add_submenu_page(
+                'b2b-dashboard',
+                esc_html__('Analytics', 'b2b-commerce'),
+                esc_html__('Analytics', 'b2b-commerce'),
+                'manage_options',
+                'b2b-analytics',
+                [$this, 'analytics_page']
+            );
+
+
+            add_submenu_page(
+                'b2b-dashboard',
+                esc_html__('Import/Export', 'b2b-commerce'),
+                esc_html__('Import/Export', 'b2b-commerce'),
+                'manage_options',
+                'b2b-import-export',
+                [$this, 'import_export_page']
+            );
+
+            // System Test - Essential for CodeCanyon support
+            add_submenu_page(
+                'b2b-dashboard',
+                esc_html__('System Test', 'b2b-commerce'),
+                esc_html__('System Test', 'b2b-commerce'),
+                'manage_options',
+                'b2b-test',
+                [$this, 'test_page']
+            );
+        }
+
+        // Render the admin wrapper with unified navigation
+        public function render_admin_wrapper($current_page, $content)
+        {
+            echo '<div class="b2b-admin-wrapper">';
+
+            // Unified Navigation Header
+            echo '<div class="b2b-unified-nav">';
+            echo '<div class="b2b-nav-header">';
+            echo '<div class="b2b-nav-brand">';
+            echo '<span class="dashicons dashicons-store" style="color: #2196f3; font-size: 1.5em; margin-right: 10px;"></span>';
+            echo '<div>';
+            echo '<h2 style="margin: 0; color: #23272f; font-size: 1.3em;">' . esc_html__('B2B Commerce', 'b2b-commerce') . '</h2>';
+            echo '<small style="color: #666; font-size: 0.9em;">' . esc_html__('Premium B2B & Wholesale Solution', 'b2b-commerce') . '</small>';
+            echo '</div>';
+            echo '</div>';
+            echo '</div>';
+
+            // Unified Navigation Menu
+            echo '<div class="b2b-nav-menu">';
+
+            // Get notification counts
+            $quotes            = get_option('b2b_quote_requests', []);
+            $inquiries         = get_option('b2b_product_inquiries', []);
+            $pending_quotes    = 0;
+            $pending_inquiries = 0;
+
+            foreach ($quotes as $quote) {
+                if (($quote['status'] ?? 'pending') === 'pending') {
+                    $pending_quotes++;
+                }
+            }
+
+            foreach ($inquiries as $inquiry) {
+                if (($inquiry['status'] ?? 'pending') === 'pending') {
+                    $pending_inquiries++;
+                }
+            }
+
+            // Keep this list in sync with the WP admin submenu for consistency
+            $menu_items = [
+                'b2b-dashboard'         => [esc_html__('Dashboard', 'b2b-commerce'), 'dashicons-chart-area', 0],
+                'b2b-users'             => [esc_html__('User Management', 'b2b-commerce'), 'dashicons-groups', 0],
+                'b2b-add-user'          => [esc_html__('Add B2B User', 'b2b-commerce'), 'dashicons-plus', 0],
+                'b2b-pricing'           => [esc_html__('Pricing Rules', 'b2b-commerce'), 'dashicons-tag', 0],
+                'b2b-orders'            => [esc_html__('Order Management', 'b2b-commerce'), 'dashicons-cart', 0],
+                'b2b-quotes-upgrade'    => [esc_html__('Quotes (Pro)', 'b2b-commerce'), 'dashicons-email-alt', 0],
+                'b2b-inquiries-upgrade' => [esc_html__('Product Inquiries (Pro)', 'b2b-commerce'), 'dashicons-format-chat', 0],
+                'b2b-catalog'           => [esc_html__('Catalog Mode', 'b2b-commerce'), 'dashicons-visibility', 0],
+                'b2b-checkout-controls' => [esc_html__('Checkout Controls', 'b2b-commerce'), 'dashicons-admin-settings', 0],
+                'b2b-emails'            => [esc_html__('Email Templates', 'b2b-commerce'), 'dashicons-email', 0],
+                'b2b-analytics'         => [esc_html__('Analytics', 'b2b-commerce'), 'dashicons-chart-line', 0],
+                'b2b-import-export'     => [esc_html__('Import/Export', 'b2b-commerce'), 'dashicons-upload', 0],
+                'b2b-test'              => [esc_html__('System Test', 'b2b-commerce'), 'dashicons-admin-tools', 0],
+            ];
+
+            foreach ($menu_items as $page => $item) {
+                $is_active   = ($current_page === $page) ? 'active' : '';
+                $icon        = $item[1];
+                $title       = $item[0];
+                $badge_count = $item[2];
+
+                echo '<a href="' . esc_url(admin_url('admin.php?page=' . $page)) . '" class="b2b-nav-item ' . esc_attr($is_active) . '">';
+                echo '<span class="dashicons ' . esc_attr($icon) . '"></span>';
+                echo '<span>' . esc_html($title) . '</span>';
+                echo '</a>';
+            }
+            echo '</div>';
+            echo '</div>';
+
+            // Main Content Area
+            echo '<div class="b2b-admin-content">';
+            // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Trusted admin content
+            echo $content;
+            echo '</div>';
+
+            echo '</div>';
+        }
+
+        // Dashboard page
+        public function dashboard_page()
+        {
+                        $total_users   = count(get_users(['role__in' => ['b2b_customer', 'wholesale_customer', 'distributor', 'retailer']]));
+            $pending_users = count(get_users([
+                'role__in'   => ['b2b_customer', 'wholesale_customer', 'distributor', 'retailer'],
+                'meta_key'   => 'b2b_approval_status',
+                'meta_value' => 'pending',
+            ]));
+            $approved_users = count(get_users([
+                'role__in'   => ['b2b_customer', 'wholesale_customer', 'distributor', 'retailer'],
+                'meta_key'   => 'b2b_approval_status',
+                'meta_value' => 'approved',
+            ]));
+            $rejected_users = count(get_users([
+                'role__in'   => ['b2b_customer', 'wholesale_customer', 'distributor', 'retailer'],
+                'meta_key'   => 'b2b_approval_status',
+                'meta_value' => 'rejected',
+            ]));
+
+            // Get WooCommerce statistics
+            $total_revenue   = 0;
+            $total_orders    = 0;
+            $recent_orders   = [];
+            $monthly_revenue = 0;
+
+            if (class_exists('WooCommerce') && function_exists('wc_get_orders')) {
+                try {
+                    $recent_orders = wc_get_orders(['limit' => 10, 'orderby' => 'date', 'order' => 'DESC']);
+                    $all_orders    = wc_get_orders(['limit' => -1, 'status' => 'completed']);
+                    $total_orders  = count($all_orders);
+
+                    foreach ($all_orders as $order) {
+                        if (method_exists($order, 'get_total')) {
+                            $total_revenue += $order->get_total();
+                        }
+                    }
+
+                    // Get monthly revenue
+                    $current_month  = gmdate('Y-m');
+                    $monthly_orders = wc_get_orders([
+                        'limit'        => -1,
+                        'status'       => 'completed',
+                        'date_created' => '>=' . $current_month . '-01',
+                    ]);
+
+                    foreach ($monthly_orders as $order) {
+                        if (method_exists($order, 'get_total')) {
+                            $monthly_revenue += $order->get_total();
+                        }
+                    }
+                } catch (Exception $e) {
+                    // Log error but don't break the dashboard
+                    // Error logging removed for production
+                }
+            }
+
+            // Get pricing rules count (removed caching for real-time data)
+            global $wpdb;
+            $table = $wpdb->prefix . 'b2b_pricing_rules';
+            $pricing_rules_count = 0;
+            $table_exists = $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = %s AND table_name = %s", DB_NAME, $table));
+            if ($table_exists) {
+                $pricing_rules_count = $wpdb->get_var("SELECT COUNT(*) FROM `" . esc_sql($table) . "`");
+            }
+
+            // Get user role breakdown (removed caching for real-time data)
+            $role_breakdown = [];
+            $roles          = ['b2b_customer', 'wholesale_customer', 'distributor', 'retailer'];
+            foreach ($roles as $role) {
+                $role_breakdown[$role] = count(get_users(['role' => $role]));
+            }
+
+            // Get quotes and inquiries counts (removed caching for real-time data)
+            $quotes = get_option('b2b_quote_requests', []);
+            $inquiries = get_option('b2b_product_inquiries', []);
+            $pending_quotes    = 0;
+            $pending_inquiries = 0;
+
+            foreach ($quotes as $quote) {
+                if (($quote['status'] ?? 'pending') === 'pending') {
+                    $pending_quotes++;
+                }
+            }
+
+            foreach ($inquiries as $inquiry) {
+                if (($inquiry['status'] ?? 'pending') === 'pending') {
+                    $pending_inquiries++;
+                }
+            }
+
+            $content = '
+<div class="b2b-admin-header">
+    <h1><span class="icon dashicons dashicons-chart-area"></span>' . esc_html__('B2B Commerce Dashboard', 'b2b-commerce') . '</h1>
+    <p>' . esc_html__('Welcome to B2B Commerce. Monitor your business performance and manage your B2B operations.', 'b2b-commerce') . '</p>
+</div>
+
+<!-- Main Statistics Cards -->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin-bottom: 30px;">
+    <div class="b2b-admin-card">
+        <div style="display: flex; align-items: center; justify-content: space-between;">
+            <div>
+                <h3 style="margin: 0; color: #666; font-size: 1.2em;">' . esc_html__('Total B2B Users', 'b2b-commerce') . '</h3>
+                <p style="margin: 15px 0 5px 0; font-size: 2em; font-weight: bold; color: #2196f3;">' . esc_html($total_users) . '</p>
+                <small style="color: #666;">' . esc_html__('Active B2B customers', 'b2b-commerce') . '</small>
+            </div>
+            <span class="dashicons dashicons-groups" style="font-size: 2.5em; color: #2196f3;"></span>
+        </div>
+    </div>
+
+    <div class="b2b-admin-card">
+        <div style="display: flex; align-items: center; justify-content: space-between;">
+            <div>
+                <h3 style="margin: 0; color: #666; font-size: 1.2em;">' . esc_html__('Pending Approvals', 'b2b-commerce') . '</h3>
+                <p style="margin: 15px 0 5px 0; font-size: 2em; font-weight: bold; color: #ff9800;">' . esc_html($pending_users) . '</p>
+                <small style="color: #666;">' . esc_html__('Awaiting approval', 'b2b-commerce') . '</small>
+            </div>
+            <span class="dashicons dashicons-clock" style="font-size: 2.5em; color: #ff9800;"></span>
+        </div>
+    </div>
+
+    <div class="b2b-admin-card">
+        <div style="display: flex; align-items: center; justify-content: space-between;">
+            <div>
+                <h3 style="margin: 0; color: #666; font-size: 1.2em;">' . __('Total Revenue', 'b2b-commerce') . '</h3>
+                <p style="margin: 15px 0 5px 0; font-size: 2em; font-weight: bold; color: #9c27b0;">' . CurrencyHelper::format_currency($total_revenue) . '</p>
+                <small style="color: #666;">' . __('All time revenue', 'b2b-commerce') . '</small>
+            </div>
+            <span class="dashicons dashicons-chart-line" style="font-size: 2.5em; color: #9c27b0;"></span>
+        </div>
+    </div>
+
+    <div class="b2b-admin-card">
+        <div style="display: flex; align-items: center; justify-content: space-between;">
+            <div>
+                <h3 style="margin: 0; color: #666; font-size: 1.2em;">' . __('Total Orders', 'b2b-commerce') . '</h3>
+                <p style="margin: 15px 0 5px 0; font-size: 2em; font-weight: bold; color: #4caf50;">' . $total_orders . '</p>
+                <small style="color: #666;">' . __('Completed orders', 'b2b-commerce') . '</small>
+            </div>
+            <span class="dashicons dashicons-cart" style="font-size: 2.5em; color: #4caf50;"></span>
+        </div>
+    </div>
+</div>
+
+<!-- Secondary Statistics Row -->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 30px;">
+    <div class="b2b-admin-card">
+        <div style="display: flex; align-items: center; justify-content: space-between;">
+            <div>
+                <h3 style="margin: 0; color: #666; font-size: 1.2em;">' . __('Approved Users', 'b2b-commerce') . '</h3>
+                <p style="margin: 15px 0 5px 0; font-size: 1.5em; font-weight: bold; color: #4caf50;">' . $approved_users . '</p>
+            </div>
+            <span class="dashicons dashicons-yes-alt" style="font-size: 2em; color: #4caf50;"></span>
+        </div>
+    </div>
+
+    <div class="b2b-admin-card">
+        <div style="display: flex; align-items: center; justify-content: space-between;">
+            <div>
+                <h3 style="margin: 0; color: #666; font-size: 1.2em;">' . __('Rejected Users', 'b2b-commerce') . '</h3>
+                <p style="margin: 15px 0 5px 0; font-size: 1.5em; font-weight: bold; color: #f44336;">' . $rejected_users . '</p>
+            </div>
+            <span class="dashicons dashicons-no-alt" style="font-size: 2em; color: #f44336;"></span>
+        </div>
+    </div>
+
+    <div class="b2b-admin-card">
+        <div style="display: flex; align-items: center; justify-content: space-between;">
+            <div>
+                <h3 style="margin: 0; color: #666; font-size: 1.2em;">' . __('Monthly Revenue', 'b2b-commerce') . '</h3>
+                <p style="margin: 15px 0 5px 0; font-size: 1.5em; font-weight: bold; color: #ff9800;">' . CurrencyHelper::format_currency($monthly_revenue) . '</p>
+            </div>
+            <span class="dashicons dashicons-calendar-alt" style="font-size: 2em; color: #ff9800;"></span>
+        </div>
+    </div>
+
+    <div class="b2b-admin-card">
+        <div style="display: flex; align-items: center; justify-content: space-between;">
+            <div>
+                <h3 style="margin: 0; color: #666; font-size: 1.2em;">' . __('Pricing Rules', 'b2b-commerce') . '</h3>
+                <p style="margin: 15px 0 5px 0; font-size: 1.5em; font-weight: bold; color: #2196f3;">' . $pricing_rules_count . '</p>
+            </div>
+            <span class="dashicons dashicons-tag" style="font-size: 2em; color: #2196f3;"></span>
+        </div>
+    </div>
+
+    <div class="b2b-admin-card">
+        <div style="display: flex; align-items: center; justify-content: space-between;">
+            <div>
+                <h3 style="margin: 0; color: #666; font-size: 1.2em;">' . __('Pending Quotes', 'b2b-commerce') . '</h3>
+                <p style="margin: 15px 0 5px 0; font-size: 1.5em; font-weight: bold; color: #ff9800;">' . $pending_quotes . '</p>
+            </div>
+            <span class="dashicons dashicons-email-alt" style="font-size: 2em; color: #ff9800;"></span>
+        </div>
+    </div>
+
+    <div class="b2b-admin-card">
+        <div style="display: flex; align-items: center; justify-content: space-between;">
+            <div>
+                <h3 style="margin: 0; color: #666; font-size: 1.2em;">' . __('Pending Inquiries', 'b2b-commerce') . '</h3>
+                <p style="margin: 15px 0 5px 0; font-size: 1.5em; font-weight: bold; color: #e91e63;">' . $pending_inquiries . '</p>
+            </div>
+            <span class="dashicons dashicons-format-chat" style="font-size: 2em; color: #e91e63;"></span>
+        </div>
+    </div>
+</div>
+
+<!-- User Role Breakdown -->
+<div class="b2b-admin-card">
+    <div class="b2b-admin-card-title"><span class="icon dashicons dashicons-groups"></span>' . esc_html__('User Role Breakdown', 'b2b-commerce') . '</div>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+        <div style="text-align: center; padding: 24px; border: 1px solid rgb(0 0 0 / .06) !important; border-radius: 6px;">
+            <h3 style="margin: 0 0 15px 0; color: #2196f3;">' . __('B2B Customers', 'b2b-commerce') . '</h3>
+            <p style="margin: 0; font-size: 1.5em; font-weight: bold;">' . $role_breakdown['b2b_customer'] . '</p>
+        </div>
+        <div style="text-align: center; padding: 24px; border: 1px solid rgb(0 0 0 / .06) !important; border-radius: 6px;">
+            <h3 style="margin: 0 0 15px 0; color: #4caf50;">' . __('Wholesale', 'b2b-commerce') . '</h3>
+            <p style="margin: 0; font-size: 1.5em; font-weight: bold;">' . $role_breakdown['wholesale_customer'] . '</p>
+        </div>
+        <div style="text-align: center; padding: 24px; border: 1px solid rgb(0 0 0 / .06) !important; border-radius: 6px;">
+            <h3 style="margin: 0 0 15px 0; color: #ff9800;">' . __('Distributors', 'b2b-commerce') . '</h3>
+            <p style="margin: 0; font-size: 1.5em; font-weight: bold;">' . $role_breakdown['distributor'] . '</p>
+        </div>
+        <div style="text-align: center; padding: 24px; border: 1px solid rgb(0 0 0 / .06) !important; border-radius: 6px;">
+            <h3 style="margin: 0 0 15px 0; color: #9c27b0;">' . __('Retailers', 'b2b-commerce') . '</h3>
+            <p style="margin: 0; font-size: 1.5em; font-weight: bold;">' . $role_breakdown['retailer'] . '</p>
+        </div>
+    </div>
+</div>';
+
+            // Add recent orders if available
+            if (! empty($recent_orders)) {
+                $content .= '
+<div class="b2b-admin-card">
+    <div class="b2b-admin-card-title"><span class="icon dashicons dashicons-list-view"></span>' . __('Recent Orders', 'b2b-commerce') . '</div>
+    <table class="b2b-admin-table">
+        <thead>
+            <tr>
+                <th>Order</th>
+                <th>Customer</th>
+                <th>Date</th>
+                <th>Total</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>';
+                foreach ($recent_orders as $order) {
+                    // Add error handling for order processing during refunds
+                    try {
+                        // Handle both WC_Order and WC_Order_Refund objects
+                        if ($order instanceof WC_Order_Refund) {
+                            // For refunds, get customer from parent order
+                            $parent_order = wc_get_order($order->get_parent_id());
+                            $customer_id = $parent_order ? $parent_order->get_customer_id() : null;
+                            $customer = $customer_id ? get_userdata($customer_id) : null;
+                            $customer_name = $customer ? $customer->display_name : 'Refund';
+                        } else {
+                            // For regular orders
+                            $customer_id = method_exists($order, 'get_customer_id') ? $order->get_customer_id() : null;
+                            $customer = $customer_id ? get_userdata($customer_id) : null;
+                            $customer_name = $customer ? $customer->display_name : '';
+                            
+                            // Fallback to billing name if no customer found
+                            if (empty($customer_name) && method_exists($order, 'get_billing_first_name') && method_exists($order, 'get_billing_last_name')) {
+                                $customer_name = $order->get_billing_first_name() . ' ' . $order->get_billing_last_name();
+                            }
+                            
+                            // Final fallback to email
+                            if (empty(trim($customer_name)) && method_exists($order, 'get_billing_email')) {
+                                $customer_name = $order->get_billing_email();
+                            }
+                        }
+                    } catch (Exception $e) {
+                        // Handle errors gracefully during refund processing
+                        $customer_name = 'Error loading customer';
+                    }
+                    
+                    // Safe method calls with fallbacks
+                    $order_id = method_exists($order, 'get_id') ? $order->get_id() : 'N/A';
+                    $order_date = method_exists($order, 'get_date_created') && $order->get_date_created() ? $order->get_date_created()->date('Y-m-d H:i') : 'N/A';
+                    $order_total = method_exists($order, 'get_total') ? $order->get_total() : 0;
+                    $order_status = method_exists($order, 'get_status') ? $order->get_status() : 'N/A';
+                    
+                    $status_class = $order_status === 'completed' ? 'success' : ($order_status === 'processing' ? 'warning' : 'danger');
+                    $content .= '
+            <tr>
+                <td><strong><a href="' . admin_url('post.php?post=' . $order_id . '&action=edit') . '">#' . $order_id . '</a></strong></td>
+                <td>' . esc_html($customer_name) . '</td>
+                <td>' . esc_html($order_date) . '</td>
+                <td><strong>' . esc_html(get_woocommerce_currency_symbol() . number_format($order_total, 2)) . '</strong></td>
+                <td><span class="b2b-badge b2b-badge-' . $status_class . '">' . esc_html(wc_get_order_status_name($order_status)) . '</span></td>
+                <td>
+                    <a href="' . admin_url('post.php?post=' . $order_id . '&action=edit') . '" class="b2b-admin-btn" style="padding: 4px 8px; font-size: 0.8em;"><span class="icon dashicons dashicons-edit"></span>' . __('View', 'b2b-commerce') . '</a>
+                </td>
+            </tr>';
+                }
+                $content .= '
+        </tbody>
+    </table>
+    <div style="margin-top: 15px; text-align: center;">
+        <a href="' . admin_url('edit.php?post_type=shop_order') . '" class="b2b-admin-btn">' . esc_html__('View All Orders', 'b2b-commerce') . '</a>
+    </div>
+</div>';
+            } else {
+                $content .= '
+<div class="b2b-admin-card">
+    <div class="b2b-admin-card-title"><span class="icon dashicons dashicons-list-view"></span>' . __('Recent Orders', 'b2b-commerce') . '</div>
+    <div style="text-align: center; padding: 40px 20px; color: #666;">
+        <div class="b2b-empty-state">
+            <span class="dashicons dashicons-cart" style="font-size: 3em; color: #ddd;"></span>
+            <p>' . __('No orders found', 'b2b-commerce') . '</p>
+            <small>' . __('Orders will appear here once customers start placing orders', 'b2b-commerce') . '</small>
+        </div>
+    </div>
+</div>';
+            }
+
+            $this->render_admin_wrapper('b2b-dashboard', $content);
+        }
+
+        // User management page
+        public function user_management_page()
+        {
+
+            // Sanitize GET parameters for filtering (no nonce needed for display-only parameters)
+            $role     = isset($_GET['role']) ? sanitize_text_field(wp_unslash($_GET['role'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+            $approval = isset($_GET['approval']) ? sanitize_text_field(wp_unslash($_GET['approval'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+            $args     = ['role__in' => ['b2b_customer', 'wholesale_customer', 'distributor', 'retailer']];
+            if ($role) {
+                $args['role'] = $role;
+            }
+
+            if ($approval) {
+                $args['meta_key'] = 'b2b_approval_status';
+            }
+
+            if ($approval) {
+                $args['meta_value'] = $approval;
+            }
+
+            $users = get_users($args);
+
+            // Show success messages (these come from redirects after form submissions which have nonce verification)
+            $success_message = '';
+            if (isset($_GET['approved']) && sanitize_text_field(wp_unslash($_GET['approved'])) == '1') { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+                $success_message = '<div class="b2b-admin-card" style="color: #4caf50; border-color: #4caf50;"><span class="icon dashicons dashicons-yes-alt"></span> ' . __('User approved successfully!', 'b2b-commerce') . '</div>';
+            }
+            if (isset($_GET['rejected']) && sanitize_text_field(wp_unslash($_GET['rejected'])) == '1') { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+                $success_message = '<div class="b2b-admin-card" style="color: #f44336; border-color: #f44336;"><span class="icon dashicons dashicons-no-alt"></span> ' . __('User rejected successfully!', 'b2b-commerce') . '</div>';
+            }
+
+            $content = '
+<div class="b2b-admin-header">
+    <h1><span class="icon dashicons dashicons-groups"></span>' . __('User Management', 'b2b-commerce') . '</h1>
+    <p>' . __('Manage B2B users, approve applications, and control user access.', 'b2b-commerce') . '</p>
+</div>';
+
+            if ($success_message) {
+                $content .= $success_message;
+            }
+            $content .= '
+<div class="b2b-admin-card">
+    <div class="b2b-admin-card-title"><span class="icon dashicons dashicons-filter"></span>' . __('Filter Users', 'b2b-commerce') . '</div>
+    <form method="get" class="b2b-admin-form" style="display: flex; gap: 24px; flex-wrap: wrap; align-items: flex-end;">
+        <input type="hidden" name="page" value="b2b-users">
+        <div class="b2b-admin-form-group">
+            <label for="role">' . __('Role', 'b2b-commerce') . '</label>
+            <select name="role" id="role">
+                <option value="">' . __('All Roles', 'b2b-commerce') . '</option>
+                <option value="b2b_customer"' . selected($role, 'b2b_customer', false) . '>' . __('B2B Customer', 'b2b-commerce') . '</option>
+                <option value="wholesale_customer"' . selected($role, 'wholesale_customer', false) . '>' . __('Wholesale', 'b2b-commerce') . '</option>
+                <option value="distributor"' . selected($role, 'distributor', false) . '>' . __('Distributor', 'b2b-commerce') . '</option>
+                <option value="retailer"' . selected($role, 'retailer', false) . '>' . __('Retailer', 'b2b-commerce') . '</option>
+            </select>
+        </div>
+        <div class="b2b-admin-form-group">
+            <label for="approval">' . __('Approval Status', 'b2b-commerce') . '</label>
+            <select name="approval" id="approval">
+                <option value="">' . __('All Status', 'b2b-commerce') . '</option>
+                <option value="pending"' . selected($approval, 'pending', false) . '>' . __('Pending', 'b2b-commerce') . '</option>
+                <option value="approved"' . selected($approval, 'approved', false) . '>' . __('Approved', 'b2b-commerce') . '</option>
+                <option value="rejected"' . selected($approval, 'rejected', false) . '>' . __('Rejected', 'b2b-commerce') . '</option>
+            </select>
+        </div>
+        <div class="b2b-admin-form-group">
+            <button type="submit" class="b2b-admin-btn"><span class="icon dashicons dashicons-search"></span>' . __('Filter', 'b2b-commerce') . '</button>
+        </div>
+    </form>
+</div>
+<div class="b2b-admin-card">
+    <div class="b2b-admin-card-title"><span class="icon dashicons dashicons-groups"></span>' . __('B2B Users', 'b2b-commerce') . ' (' . count($users) . ')</div>
+
+    <!-- Add New User Button -->
+    <div style="margin-bottom: 20px; padding: 24px; background: #f8f9fa; border-radius: 8px; display: flex; gap: 15px; align-items: center;">
+        <a href="' . admin_url('admin.php?page=b2b-add-user') . '" class="b2b-admin-btn b2b-admin-btn-success" style="text-decoration: none;">
+            <span class="icon dashicons dashicons-plus"></span>' . __('Add New B2B User', 'b2b-commerce') . '
+        </a>
+       
+    </div>
+
+    <table class="b2b-admin-table">
+        <thead>
+            <tr>
+                <th>' . __('User', 'b2b-commerce') . '</th>
+                <th>' . __('Email', 'b2b-commerce') . '</th>
+                <th>' . __('Role', 'b2b-commerce') . '</th>
+                <th>' . __('Company', 'b2b-commerce') . '</th>
+                <th>' . __('Approval Status', 'b2b-commerce') . '</th>
+                <th>' . __('Actions', 'b2b-commerce') . '</th>
+            </tr>
+        </thead>
+        <tbody>';
+            foreach ($users as $user) {
+                $approval_status = get_user_meta($user->ID, 'b2b_approval_status', true) ?: 'pending';
+                $badge_class     = $approval_status === 'approved' ? 'success' : ($approval_status === 'rejected' ? 'danger' : 'warning');
+                $content .= '
+            <tr>
+                <td><strong>' . esc_html($user->user_login) . '</strong></td>
+                <td>' . esc_html($user->user_email) . '</td>
+                <td>' . esc_html(implode(', ', $user->roles)) . '</td>
+                <td>' . esc_html(get_user_meta($user->ID, 'company_name', true)) . '</td>
+                <td><span class="b2b-badge b2b-badge-' . $badge_class . '">' . esc_html($approval_status) . '</span></td>
+                <td>
+                    <a href="' . admin_url('user-edit.php?user_id=' . $user->ID) . '" class="b2b-admin-btn" style="padding: 6px 12px; font-size: 0.9em;"><span class="icon dashicons dashicons-edit"></span>' . esc_html__('Edit', 'b2b-commerce') . '</a>';
+
+                // Add approval/rejection buttons for pending users
+                if ($approval_status === 'pending') {
+                    $content .= '
+                    <a href="' . admin_url('admin-post.php?action=b2b_approve_user&user_id=' . $user->ID . '&_wpnonce=' . wp_create_nonce('b2b_approve_user_' . $user->ID)) . '" class="b2b-admin-btn b2b-admin-btn-success" style="padding: 6px 12px; font-size: 0.9em; margin-left: 5px;"><span class="icon dashicons dashicons-yes-alt"></span>' . esc_html__('Approve', 'b2b-commerce') . '</a>
+                    <a href="' . admin_url('admin-post.php?action=b2b_reject_user&user_id=' . $user->ID . '&_wpnonce=' . wp_create_nonce('b2b_reject_user_' . $user->ID)) . '" class="b2b-admin-btn" style="padding: 6px 12px; font-size: 0.9em; margin-left: 5px; background: #6B7280 !important; border-color: #6B7280 !important; color: white !important;"><span class="icon dashicons dashicons-no-alt"></span>' . esc_html__('Reject', 'b2b-commerce') . '</a>';
+                }
+
+                // Add delete button for all users
+                $content .= '
+                    <button type="button" class="b2b-admin-btn" style="padding: 6px 12px; font-size: 0.9em; margin-left: 5px; background: #dc3545 !important; border-color: #dc3545 !important; color: white !important;" onclick="b2bDeleteUser(' . $user->ID . ', \'' . wp_create_nonce('b2b_delete_user_' . $user->ID) . '\');"><span class="icon dashicons dashicons-trash"></span>' . esc_html__('Delete', 'b2b-commerce') . '</button>';
+
+                $content .= '
+                </td>
+            </tr>';
+            }
+            $content .= '
+        </tbody>
+    </table>
+</div>
+
+';
+            $this->render_admin_wrapper('b2b-users', $content);
+        }
+
+        // Simple wrappers to reuse main settings sections (for sidebar entries)
+        public function catalog_mode_page()
+        {
+            if (! current_user_can('manage_options')) {
+                return;
+            }
+
+            $opts = get_option('b2b_catalog_mode', []);
+            if (isset($_POST['b2b_catalog_nonce']) && wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['b2b_catalog_nonce'])), 'b2b_catalog_mode')) {
+                $opts = [
+                    'hide_prices_guests'  => isset($_POST['b2b_catalog_mode']['hide_prices_guests']) ? 1 : 0,
+                    'disable_add_to_cart' => isset($_POST['b2b_catalog_mode']['disable_add_to_cart']) ? 1 : 0,
+                ];
+                update_option('b2b_catalog_mode', $opts);
+                echo '<div class="b2b-admin-card" style="color:#2196f3;">' . esc_html__('Catalog mode saved.', 'b2b-commerce') . '</div>';
+            }
+            $content = '<div class="b2b-admin-header"><h1><span class="icon dashicons dashicons-visibility"></span>' . __('Catalog Mode', 'b2b-commerce') . '</h1><p>' . __('Control price visibility and purchasing.', 'b2b-commerce') . '</p></div>';
+            $content .= '<div class="b2b-admin-card"><form method="post" class="b2b-admin-form">' . wp_nonce_field('b2b_catalog_mode', 'b2b_catalog_nonce', true, false);
+
+            // Row 1
+            $content .= '<div style="display:flex; align-items:center; justify-content:space-between; padding:15px; background:#f8f9fa; border-radius:6px; margin-bottom:12px;">';
+            $content .= '<div><label style="margin:0; font-weight:600; color:#23272f;">' . __('Hide prices for guests', 'b2b-commerce') . '</label><p style="margin:5px 0 0 0; color:#666; font-size:0.9em;">' . __('Guests will see "Login to see prices" instead of price.', 'b2b-commerce') . '</p></div>';
+            $content .= '<label class="b2b-admin-toggle"><input type="checkbox" name="b2b_catalog_mode[hide_prices_guests]" value="1" ' . checked($opts['hide_prices_guests'] ?? '', 1, false) . '><span class="b2b-admin-toggle-slider"></span></label>';
+            $content .= '</div>';
+
+            // Row 2
+            $content .= '<div style="display:flex; align-items:center; justify-content:space-between; padding:15px; background:#f8f9fa; border-radius:6px; margin-bottom:12px;">';
+            $content .= '<div><label style="margin:0; font-weight:600; color:#23272f;">' . __('Disable add to cart for guests', 'b2b-commerce') . '</label><p style="margin:5px 0 0 0; color:#666; font-size:0.9em;">' . __('Prevents guests from purchasing until they log in.', 'b2b-commerce') . '</p></div>';
+            $content .= '<label class="b2b-admin-toggle"><input type="checkbox" name="b2b_catalog_mode[disable_add_to_cart]" value="1" ' . checked($opts['disable_add_to_cart'] ?? '', 1, false) . '><span class="b2b-admin-toggle-slider"></span></label>';
+            $content .= '</div>';
+
+            $content .= '<div style="margin-top:15px;"><button class="b2b-admin-btn" type="submit"><span class="icon dashicons dashicons-saved"></span>' . __('Save', 'b2b-commerce') . '</button></div></form></div>';
+            $this->render_admin_wrapper('b2b-catalog', $content);
+        }
+
+        public function checkout_controls_page()
+        {
+            if (! current_user_can('manage_options')) {
+                return;
+            }
+
+            $role_payment      = get_option('b2b_role_payment_methods', []);
+            $role_shipping     = get_option('b2b_role_shipping_methods', []);
+
+            if (isset($_POST['b2b_checkout_controls_nonce']) && wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['b2b_checkout_controls_nonce'])), 'b2b_checkout_controls')) {
+                $roles = ['b2b_customer', 'wholesale_customer', 'distributor', 'retailer'];
+                $rp    = [];
+                $rs    = [];
+                foreach ($roles as $role) {
+                    if (isset($_POST['b2b_role_payment_methods'][$role])) {
+                        $payment_methods = wp_unslash($_POST['b2b_role_payment_methods'][$role]); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+                        $rp[$role] = array_map('sanitize_text_field', (array) $payment_methods);
+                    } else {
+                        $rp[$role] = [];
+                    }
+                    
+                    if (isset($_POST['b2b_role_shipping_methods'][$role])) {
+                        $shipping_methods = wp_unslash($_POST['b2b_role_shipping_methods'][$role]); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+                        $rs[$role] = array_map('sanitize_text_field', (array) $shipping_methods);
+                    } else {
+                        $rs[$role] = [];
+                    }
+                }
+                update_option('b2b_role_payment_methods', $rp);
+                update_option('b2b_role_shipping_methods', $rs);
+
+
+                $role_payment  = $rp;
+                $role_shipping = $rs;
+                echo '<div class="b2b-admin-card" style="color:#2196f3;">' . esc_html__('Checkout controls saved.', 'b2b-commerce') . '</div>';
+            }
+            $content = '<div class="b2b-admin-header"><h1><span class="icon dashicons dashicons-admin-settings"></span>' . __('Checkout Controls', 'b2b-commerce') . '</h1><p>' . __('Restrict checkout methods per role.', 'b2b-commerce') . '</p></div>';
+            $content .= '<div class="b2b-admin-card" style="max-width: 1100px;"><form method="post" class="b2b-admin-form">' . wp_nonce_field('b2b_checkout_controls', 'b2b_checkout_controls_nonce', true, false);
+            if (class_exists('WC_Payment_Gateways')) {
+                // In admin, get_available_payment_gateways() can be empty. Collect all registered gateways.
+                $gateways = [];
+                if (function_exists('WC') && WC()->payment_gateways()) {
+                    $gateways = WC()->payment_gateways->payment_gateways(); // all gateways
+                }
+                if (empty($gateways)) {
+                    $gateways = \WC_Payment_Gateways::instance()->payment_gateways();
+                }
+
+                $gateway_titles = [];
+                foreach ($gateways as $gid => $gateway) {$gateway_titles[$gid] = $gateway->get_title();}
+                $roles = ['b2b_customer' => __('B2B Customer', 'b2b-commerce'), 'wholesale_customer' => __('Wholesale', 'b2b-commerce'), 'distributor' => __('Distributor', 'b2b-commerce'), 'retailer' => __('Retailer', 'b2b-commerce')];
+                $content .= '<h3 style="margin-top:0;">' . __('Payment Gateways', 'b2b-commerce') . '</h3>';
+                if (empty($gateway_titles)) {
+                    $content .= '<p style="color:#666;">' . __('No gateways found. Enable them in', 'b2b-commerce') . ' <a href="' . admin_url('admin.php?page=wc-settings&tab=checkout') . '">' . __('WooCommerce → Payments', 'b2b-commerce') . '</a>.</p>';
+                } else {
+                    $content .= '<table class="b2b-admin-table b2b-matrix-table"><thead><tr><th>' . __('Role', 'b2b-commerce') . '</th>';
+                    foreach ($gateway_titles as $gid => $title) {
+                        $content .= '<th>' . esc_html($title) . '</th>';
+                    }
+                    $content .= '</tr></thead><tbody>';
+                    foreach ($roles as $role_key => $role_label) {
+                        $content .= '<tr><td><strong>' . esc_html($role_label) . '</strong></td>';
+                        foreach ($gateway_titles as $gid => $title) {
+                            $checked = in_array($gid, $role_payment[$role_key] ?? []) ? 'checked' : '';
+                            $content .= '<td style="text-align:center;">'
+                            . '<input type="checkbox" name="b2b_role_payment_methods[' . esc_attr($role_key) . '][]" value="' . esc_attr($gid) . '" ' . $checked . '>'
+                                . '</td>';
+                        }
+                        $content .= '</tr>';
+                    }
+                    $content .= '</tbody></table>';
+                }
+            }
+
+            if (class_exists('WC_Shipping')) {
+                $shipping_methods = \WC_Shipping::instance()->get_shipping_methods();
+                // Map to base IDs and titles (flat_rate, free_shipping, local_pickup)
+                $method_titles = [];
+                foreach ($shipping_methods as $mid => $method) {$method_titles[$method->id] = $method->get_method_title();}
+                // Keep only common core methods in predictable order if present
+                $order   = ['flat_rate', 'free_shipping', 'local_pickup'];
+                $ordered = [];
+                foreach ($order as $id) {if (isset($method_titles[$id])) {$ordered[$id] = $method_titles[$id];}}
+                // append any others
+                foreach ($method_titles as $id => $title) {if (! isset($ordered[$id])) {$ordered[$id] = $title;}}
+                $roles = ['b2b_customer' => __('B2B Customer', 'b2b-commerce'), 'wholesale_customer' => __('Wholesale', 'b2b-commerce'), 'distributor' => __('Distributor', 'b2b-commerce'), 'retailer' => __('Retailer', 'b2b-commerce')];
+                $content .= '<h3 style="margin-top:24px;">' . __('Shipping Methods', 'b2b-commerce') . '</h3>';
+                if (empty($ordered)) {
+                    $content .= '<p style="color:#666;">' . __('No shipping methods found. Configure them in', 'b2b-commerce') . ' <a href="' . admin_url('admin.php?page=wc-settings&tab=shipping') . '">' . __('WooCommerce → Shipping', 'b2b-commerce') . '</a>.</p>';
+                } else {
+                    $content .= '<table class="b2b-admin-table b2b-matrix-table"><thead><tr><th>' . __('Role', 'b2b-commerce') . '</th>';
+                    foreach ($ordered as $id => $title) {$content .= '<th>' . esc_html($title) . '</th>';}
+                    $content .= '</tr></thead><tbody>';
+                    foreach ($roles as $role_key => $role_label) {
+                        $content .= '<tr><td><strong>' . esc_html($role_label) . '</strong></td>';
+                        foreach ($ordered as $id => $title) {
+                            $checked = in_array($id, $role_shipping[$role_key] ?? []) ? 'checked' : '';
+                            $content .= '<td style="text-align:center;">'
+                            . '<input type="checkbox" name="b2b_role_shipping_methods[' . esc_attr($role_key) . '][]" value="' . esc_attr($id) . '" ' . $checked . '>'
+                                . '</td>';
+                        }
+                        $content .= '</tr>';
+                    }
+                    $content .= '</tbody></table>';
+                }
+            }
+
+
+            $content .= '<div style="margin-top:18px; display:flex; gap:10px;">';
+            $content .= '<button class="b2b-admin-btn" type="submit"><span class="icon dashicons dashicons-saved"></span>' . __('Save', 'b2b-commerce') . '</button>';
+            $content .= '<a href="' . admin_url('admin.php?page=wc-settings&tab=checkout') . '" class="b2b-admin-btn" style="background:#eef3fb;color:#1976d2;box-shadow:none;">' . __('Open WooCommerce Payments', 'b2b-commerce') . '</a>';
+            $content .= '</div></form></div>';
+            $this->render_admin_wrapper('b2b-checkout-controls', $content);
+        }
+
+        // Add B2B User page
+        public function add_b2b_user_page()
+        {
+            $success_message = '';
+            $error_message   = '';
+
+            // Handle form submission
+            if (isset($_POST['b2b_add_user_nonce']) && wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['b2b_add_user_nonce'])), 'b2b_add_user')) {
+                $username = isset($_POST['username']) ? sanitize_user(wp_unslash($_POST['username'])) : '';
+                $email    = isset($_POST['email']) ? sanitize_email(wp_unslash($_POST['email'])) : '';
+                $role     = isset($_POST['role']) ? sanitize_text_field(wp_unslash($_POST['role'])) : '';
+                $company  = isset($_POST['company']) ? sanitize_text_field(wp_unslash($_POST['company'])) : '';
+                $password = isset($_POST['password']) ? sanitize_text_field(wp_unslash($_POST['password'])) : '';
+
+                // Validate required fields
+                if (empty($username) || empty($email) || empty($role) || empty($password)) {
+                    $error_message = '<div class="b2b-admin-card" style="color: #dc3545;"><span class="icon dashicons dashicons-no-alt"></span> ' . __('All fields are required!', 'b2b-commerce') . '</div>';
+                } elseif (! is_email($email)) {
+                    $error_message = '<div class="b2b-admin-card" style="color: #dc3545;"><span class="icon dashicons dashicons-no-alt"></span> ' . __('Please enter a valid email address!', 'b2b-commerce') . '</div>';
+                } elseif (username_exists($username)) {
+                    $error_message = '<div class="b2b-admin-card" style="color: #dc3545;"><span class="icon dashicons dashicons-no-alt"></span> ' . __('Username already exists!', 'b2b-commerce') . '</div>';
+                } elseif (email_exists($email)) {
+                    $error_message = '<div class="b2b-admin-card" style="color: #dc3545;"><span class="icon dashicons dashicons-no-alt"></span> ' . __('Email already exists!', 'b2b-commerce') . '</div>';
+                } else {
+                    // Create the user
+                    $user_id = wp_create_user($username, $password, $email);
+
+                    if (is_wp_error($user_id)) {
+                        $error_message = '<div class="b2b-admin-card" style="color: #dc3545;"><span class="icon dashicons dashicons-no-alt"></span> Error creating user: ' . $user_id->get_error_message() . '</div>';
+                    } else {
+                        // Set the role
+                        $user = new \WP_User($user_id);
+                        $user->set_role($role);
+
+                        // Add company name
+                        update_user_meta($user_id, 'company_name', $company);
+
+                        // Set approval status
+                        update_user_meta($user_id, 'b2b_approval_status', 'approved');
+
+                        $success_message = '<div class="b2b-admin-card" style="color: #2196f3;"><span class="icon dashicons dashicons-yes-alt"></span> ' . __('B2B user created successfully!', 'b2b-commerce') . '</div>';
+                    }
+                }
+            }
+
+            $content = '
+<div class="b2b-admin-header">
+    <h1><span class="icon dashicons dashicons-plus"></span>' . __('Add New B2B User', 'b2b-commerce') . '</h1>
+    <p>' . __('Create a new B2B user account with specific role and permissions.', 'b2b-commerce') . '</p>
+</div>';
+
+            if ($error_message) {
+                $content .= $error_message;
+            }
+
+            if ($success_message) {
+                $content .= $success_message;
+            }
+
+            $content .= '
+<div class="b2b-admin-card">
+    <div class="b2b-admin-card-title"><span class="icon dashicons dashicons-plus"></span>' . __('Create B2B User', 'b2b-commerce') . '</div>
+    <form method="post" class="b2b-admin-form" id="b2b-add-user-form">
+        ' . wp_nonce_field('b2b_add_user', 'b2b_add_user_nonce', true, false) . '
+
+        <div class="b2b-admin-form-group">
+            <label for="username">' . __('Username', 'b2b-commerce') . ' *</label>
+            <input type="text" id="username" name="username" value="" autocomplete="off" required>
+        </div>
+
+        <div class="b2b-admin-form-group">
+            <label for="email">' . __('Email', 'b2b-commerce') . ' *</label>
+            <input type="email" id="email" name="email" value="" autocomplete="off" required>
+        </div>
+
+        <div class="b2b-admin-form-group">
+            <label for="password">' . __('Password', 'b2b-commerce') . ' *</label>
+            <input type="password" id="password" name="password" value="" autocomplete="new-password" required>
+        </div>
+
+        <div class="b2b-admin-form-group">
+            <label for="role">' . __('B2B Role', 'b2b-commerce') . ' *</label>
+            <select id="role" name="role" required>
+                <option value="">' . __('Select Role', 'b2b-commerce') . '</option>
+                <option value="b2b_customer">' . __('B2B Customer', 'b2b-commerce') . '</option>
+                <option value="wholesale_customer">' . __('Wholesale Customer', 'b2b-commerce') . '</option>
+                <option value="distributor">' . __('Distributor', 'b2b-commerce') . '</option>
+                <option value="retailer">' . __('Retailer', 'b2b-commerce') . '</option>
+            </select>
+        </div>
+
+        <div class="b2b-admin-form-group">
+            <label for="company">' . __('Company Name', 'b2b-commerce') . '</label>
+            <input type="text" id="company" name="company" value="" autocomplete="off">
+        </div>
+
+        <button type="submit" class="b2b-admin-btn"><span class="icon dashicons dashicons-plus"></span>' . __('Create B2B User', 'b2b-commerce') . '</button>
+    </form>
+</div>';
+
+            $this->render_admin_wrapper('b2b-add-user', $content);
+        }
+
+        // Order management page
+        public function order_management_page()
+        {
+            // Get recent orders
+            $recent_orders = [];
+            if (class_exists('WooCommerce') && function_exists('wc_get_orders')) {
+                try {
+                    $recent_orders = wc_get_orders(['limit' => 20, 'orderby' => 'date', 'order' => 'DESC']);
+
+                    // Debug logging removed for production
+
+                    // Fallback: If no orders found, check if there are any orders in the database
+                    if (empty($recent_orders)) {
+                        global $wpdb;
+                        $order_count = $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM `{$wpdb->posts}` WHERE post_type = %s AND post_status != %s", 'shop_order', 'trash'));
+                        // Debug logging removed for production
+                    }
+                } catch (Exception $e) {
+                    // Log error but don't break the page
+                    // Error logging removed for production
+                }
+            }
+
+            $content = '
+<div class="b2b-admin-header">
+    <h1><span class="icon dashicons dashicons-cart"></span>' . __('Order Management', 'b2b-commerce') . '</h1>
+    <p>' . __('Monitor and manage B2B orders, track status, and view order details.', 'b2b-commerce') . '</p>
+</div>
+<div class="b2b-admin-card">
+    <div class="b2b-admin-card-title"><span class="icon dashicons dashicons-list-view"></span>' . __('Recent Orders', 'b2b-commerce') . ' (' . count($recent_orders) . ')</div>';
+
+            if (! empty($recent_orders)) {
+                $content .= '
+    <table class="b2b-admin-table">
+        <thead>
+            <tr>
+                <th>Order</th>
+                <th>Date</th>
+                <th>Customer</th>
+                <th>Total</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>';
+
+                foreach ($recent_orders as $order) {
+                    // Add error handling for order processing
+                    try {
+                        // Handle both WC_Order and WC_Order_Refund objects
+                        if ($order instanceof WC_Order_Refund) {
+                            // For refunds, get customer from parent order
+                            $parent_order = wc_get_order($order->get_parent_id());
+                            $customer_id = $parent_order ? $parent_order->get_customer_id() : null;
+                            $customer = $customer_id ? get_userdata($customer_id) : null;
+                            $customer_name = $customer ? $customer->display_name : 'Refund';
+                        } else {
+                            // For regular orders
+                            $customer_id = method_exists($order, 'get_customer_id') ? $order->get_customer_id() : null;
+                            $customer = $customer_id ? get_userdata($customer_id) : null;
+                            $customer_name = $customer ? $customer->display_name : '';
+                            
+                            // Fallback to billing name if no customer found
+                            if (empty($customer_name) && method_exists($order, 'get_billing_first_name') && method_exists($order, 'get_billing_last_name')) {
+                                $customer_name = $order->get_billing_first_name() . ' ' . $order->get_billing_last_name();
+                            }
+                            
+                            // Final fallback to email
+                            if (empty(trim($customer_name)) && method_exists($order, 'get_billing_email')) {
+                                $customer_name = $order->get_billing_email();
+                            }
+                        }
+                    } catch (Exception $e) {
+                        // Handle errors gracefully during refund processing
+                        $customer_name = 'Error loading customer';
+                    }
+
+                    // Handle status class for both orders and refunds
+                    $order_status = $order->get_status();
+                    if ($order instanceof WC_Order_Refund) {
+                        $status_class = 'danger'; // Refunds are typically shown as danger/warning
+                    } else {
+                        $status_class = $order_status === 'completed' ? 'success' : ($order_status === 'processing' ? 'warning' : 'danger');
+                    }
+
+                    // Safe method calls with fallbacks
+                    $order_id = method_exists($order, 'get_id') ? $order->get_id() : 'N/A';
+                    $order_date = method_exists($order, 'get_date_created') && $order->get_date_created() ? $order->get_date_created()->date('Y-m-d H:i') : 'N/A';
+                    $order_total = method_exists($order, 'get_total') ? $order->get_total() : 0;
+                    $order_status = method_exists($order, 'get_status') ? $order->get_status() : 'N/A';
+                    $status_name = function_exists('wc_get_order_status_name') ? wc_get_order_status_name($order_status) : ucfirst($order_status);
+
+                    $content .= '
+            <tr>
+                <td><strong><a href="' . admin_url('post.php?post=' . $order_id . '&action=edit') . '">#' . $order_id . '</a></strong></td>
+                <td>' . esc_html($order_date) . '</td>
+                <td>' . esc_html($customer_name) . '</td>
+                <td><strong>' . esc_html(get_woocommerce_currency_symbol() . number_format($order_total, 2)) . '</strong></td>
+                <td><span class="b2b-badge b2b-badge-' . $status_class . '">' . esc_html($status_name) . '</span></td>
+                <td>
+                    <a href="' . admin_url('post.php?post=' . $order_id . '&action=edit') . '" class="b2b-admin-btn" style="padding: 4px 8px; font-size: 0.8em;"><span class="icon dashicons dashicons-edit"></span>' . __('View', 'b2b-commerce') . '</a>
+                </td>
+            </tr>';
+                }
+
+                $content .= '
+        </tbody>
+    </table>
+    <div style="margin-top: 15px; text-align: center;">
+        <a href="' . admin_url('edit.php?post_type=shop_order') . '" class="b2b-admin-btn">' . esc_html__('View All Orders', 'b2b-commerce') . '</a>
+    </div>';
+            } else {
+                $content .= '
+    <table class="b2b-admin-table">
+        <thead>
+            <tr>
+                <th>Order</th>
+                <th>Date</th>
+                <th>Customer</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td colspan="3" style="text-align: center; padding: 40px 20px; color: #666;">
+                    <div class="b2b-empty-state">
+                        <span class="dashicons dashicons-cart"></span>
+                        <p>No orders found</p>
+                    </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>';
+            }
+
+            $content .= '
+</div>';
+            $this->render_admin_wrapper('b2b-orders', $content);
+        }
+
+        // B2B Pricing page
+        public function pricing_page()
+        {
+            global $wpdb;
+            $table = $wpdb->prefix . 'b2b_pricing_rules';
+
+                        $rules = $wpdb->get_results("SELECT * FROM `" . esc_sql($table) . "` ORDER BY id DESC");
+
+            // Handle form submission
+            if (isset($_POST['b2b_pricing_nonce']) && wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['b2b_pricing_nonce'])), 'b2b_pricing_action')) {
+                $this->save_pricing_rule();
+            }
+
+            // Show success message if redirected after update
+            if (isset($_GET['updated']) && sanitize_text_field(wp_unslash($_GET['updated'])) == '1') {
+                $content = '<div class="notice notice-success"><p>' . esc_html__('Pricing rule updated successfully!', 'b2b-commerce') . '</p></div>';
+            }
+
+            $content = '
+<div class="b2b-admin-header">
+    <h1><span class="icon dashicons dashicons-tag"></span>' . __('B2B Pricing Management', 'b2b-commerce') . '</h1>
+    <p>' . __('Set up wholesale pricing for different customer types.', 'b2b-commerce') . '</p>
+</div>
+
+<!-- Quick Pricing Setup -->
+<div class="b2b-admin-card">
+    <div class="b2b-admin-card-title"><span class="icon dashicons dashicons-plus"></span>' . esc_html__('Add Pricing Rule', 'b2b-commerce') . '</div>
+    <form method="post" class="b2b-admin-form">
+        ' . wp_nonce_field('b2b_pricing_action', 'b2b_pricing_nonce', true, false) . '
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+            <div class="b2b-admin-form-group">
+                <label for="role">' . __('Customer Type', 'b2b-commerce') . ' *</label>
+                <select name="role" id="role" required>
+                    <option value="">' . __('Choose customer type', 'b2b-commerce') . '</option>
+                    <option value="b2b_customer">' . __('B2B Customer', 'b2b-commerce') . '</option>
+                    <option value="wholesale_customer">' . __('Wholesale Customer', 'b2b-commerce') . '</option>
+                    <option value="distributor">' . __('Distributor', 'b2b-commerce') . '</option>
+                    <option value="retailer">' . __('Retailer', 'b2b-commerce') . '</option>
+                </select>
+            </div>
+
+            <div class="b2b-admin-form-group">
+                <label for="type">' . __('Pricing Type', 'b2b-commerce') . ' *</label>
+                <select name="type" id="type" required>
+                    <option value="percentage">' . __('Percentage Discount', 'b2b-commerce') . '</option>
+                    <option value="fixed">' . __('Fixed Price', 'b2b-commerce') . '</option>
+                </select>
+            </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 20px;">
+            <div class="b2b-admin-form-group">
+                <label for="product_id">' . __('Product (Optional)', 'b2b-commerce') . '</label>
+                <select name="product_id" id="product_id">
+                    <option value="0">' . __('All Products (Global Rule)', 'b2b-commerce') . '</option>';
+
+                        $products = get_posts([
+                'post_type'   => 'product',
+                'numberposts' => -1,
+                'post_status' => 'publish',
+            ]);
+
+            foreach ($products as $product) {
+                $content .= '<option value="' . $product->ID . '">' . esc_html($product->post_title) . '</option>';
+            }
+
+            $content .= '
+                </select>
+                <small>' . __('Leave as "All Products" for global pricing, or select specific product', 'b2b-commerce') . '</small>
+            </div>
+
+            <div class="b2b-admin-form-group">
+                <label for="min_qty">' . __('Min Quantity', 'b2b-commerce') . '</label>
+                <input type="number" name="min_qty" id="min_qty" min="1" value="1" placeholder="1">
+                <small>' . __('Minimum order quantity required', 'b2b-commerce') . '</small>
+            </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr; gap: 20px; margin-top: 20px;">
+            <div class="b2b-admin-form-group">
+                <label for="price">' . __('Value', 'b2b-commerce') . ' *</label>
+                <input type="number" name="price" id="price" step="0.01" required placeholder="' . esc_attr__('Enter value', 'b2b-commerce') . '">
+            </div>
+        </div>
+
+        <div style="margin-top: 20px;">
+            <button type="submit" class="b2b-admin-btn"><span class="icon dashicons dashicons-saved"></span>' . esc_html__('Save Pricing Rule', 'b2b-commerce') . '</button>
+        </div>
+    </form>
+</div>
+
+<!-- Edit Modal -->
+<div id="editModal" class="b2b-modal" style="display: none;">
+    <div class="b2b-modal-content">
+        <div class="b2b-modal-header">
+            <h3>' . esc_html__('Edit Pricing Rule', 'b2b-commerce') . '</h3>
+            <span class="b2b-modal-close" onclick="closeEditModal()">&times;</span>
+        </div>
+        <form method="post" action="">
+            <input type="hidden" name="edit_rule_id" id="edit_rule_id" value="">
+            ' . wp_nonce_field('b2b_pricing_action', 'b2b_pricing_nonce', true, false) . '
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                <div class="b2b-admin-form-group">
+                    <label for="edit_role">' . __('Customer Type', 'b2b-commerce') . '</label>
+                    <select name="role" id="edit_role" required>
+                        <option value="">' . __('Choose customer type', 'b2b-commerce') . '</option>
+                        <option value="b2b_customer">' . __('B2B Customer', 'b2b-commerce') . '</option>
+                        <option value="wholesale_customer">' . __('Wholesale Customer', 'b2b-commerce') . '</option>
+                        <option value="distributor">' . __('Distributor', 'b2b-commerce') . '</option>
+                        <option value="retailer">' . __('Retailer', 'b2b-commerce') . '</option>
+                    </select>
+                </div>
+
+                <div class="b2b-admin-form-group">
+                    <label for="edit_type">' . __('Discount Type', 'b2b-commerce') . '</label>
+                    <select name="type" id="edit_type" required>
+                        <option value="percentage">' . __('Percentage Discount', 'b2b-commerce') . '</option>
+                        <option value="fixed">' . __('Fixed Price', 'b2b-commerce') . '</option>
+                    </select>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 20px;">
+                <div class="b2b-admin-form-group">
+                    <label for="edit_product_id">' . __('Product', 'b2b-commerce') . '</label>
+                    <select name="product_id" id="edit_product_id">
+                        <option value="0">' . __('All Products (Global Rule)', 'b2b-commerce') . '</option>';
+
+            foreach ($products as $product) {
+                $content .= '<option value="' . $product->ID . '">' . esc_html($product->post_title) . '</option>';
+            }
+
+            $content .= '
+                    </select>
+                </div>
+
+                <div class="b2b-admin-form-group">
+                    <label for="edit_min_qty">' . __('Min Quantity', 'b2b-commerce') . '</label>
+                    <input type="number" name="min_qty" id="edit_min_qty" min="1" value="1" required>
+                </div>
+            </div>
+
+            <div class="b2b-admin-form-group" style="margin-top: 20px;">
+                <label for="edit_price">' . __('Value', 'b2b-commerce') . '</label>
+                <input type="number" name="price" id="edit_price" step="0.01" required>
+                <small id="edit_price_help">' . __('Enter percentage (e.g., 20 for 20% discount) or fixed price', 'b2b-commerce') . '</small>
+            </div>
+
+            <div class="b2b-modal-footer">
+                <button type="button" class="b2b-admin-btn b2b-admin-btn-secondary" onclick="closeEditModal()">' . __('Cancel', 'b2b-commerce') . '</button>
+                <button type="submit" class="b2b-admin-btn">' . __('Update Rule', 'b2b-commerce') . '</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+
+
+        <!-- Current Pricing Rules -->
+        <div class="b2b-admin-card">
+            <div class="b2b-admin-card-title"><span class="icon dashicons dashicons-list-view"></span>' . esc_html__('Current Pricing Rules', 'b2b-commerce') . ' (' . count($rules) . ')</div>';
+
+            if (empty($rules)) {
+                $content .= '<p style="text-align: center; color: #666; padding: 20px;">' . __('No pricing rules found. Add your first rule above.', 'b2b-commerce') . '</p>';
+            } else {
+                $content .= '
+        <table class="b2b-admin-table">
+            <thead>
+                <tr>
+                    <th>' . __('Product', 'b2b-commerce') . '</th>
+                    <th>' . __('Customer Type', 'b2b-commerce') . '</th>
+                    <th>' . __('Pricing Type', 'b2b-commerce') . '</th>
+                    <th>' . __('Value', 'b2b-commerce') . '</th>
+                    <th>' . __('Min Quantity', 'b2b-commerce') . '</th>
+                    <th>' . __('Actions', 'b2b-commerce') . '</th>
+                </tr>
+            </thead>
+            <tbody>';
+
+                foreach ($rules as $rule) {
+                    $value_display = $rule->type === 'percentage' ? abs($rule->price) . '% ' . esc_html__('discount', 'b2b-commerce') : CurrencyHelper::format_currency($rule->price);
+
+                    // Get product name
+                    $product_name = esc_html__('All Products', 'b2b-commerce');
+                    if ($rule->product_id > 0) {
+                        $product      = get_post($rule->product_id);
+                        $product_name = $product ? $product->post_title : esc_html__('Product #', 'b2b-commerce') . $rule->product_id;
+                    }
+
+                    $content .= '
+                <tr>
+                    <td>' . esc_html($product_name) . '</td>
+                    <td>' . esc_html(ucfirst(str_replace('_', ' ', $rule->role))) . '</td>
+                    <td>' . esc_html(ucfirst($rule->type)) . '</td>
+                    <td>' . esc_html($value_display) . '</td>
+                    <td>' . esc_html($rule->min_qty ?: esc_html__('Any', 'b2b-commerce')) . '</td>
+                    <td>
+                        <button type="button" class="b2b-admin-btn b2b-admin-btn-secondary" style="padding: 6px 12px; font-size: 0.9em; margin-right: 5px;" onclick="openEditModal(' . $rule->id . ', \'' . esc_js($rule->role) . '\', \'' . esc_js($rule->type) . '\', ' . $rule->price . ', ' . $rule->min_qty . ', ' . $rule->product_id . ')"><span class="icon dashicons dashicons-edit"></span>' . esc_html__('Edit', 'b2b-commerce') . '</button>
+                        <a href="' . admin_url('admin-post.php?action=b2b_delete_pricing_rule&id=' . $rule->id . '&_wpnonce=' . wp_create_nonce('b2b_delete_pricing_rule')) . '" class="b2b-admin-btn b2b-admin-btn-danger" style="padding: 6px 12px; font-size: 0.9em;" onclick="return confirm(\'' . esc_js(__('Delete this pricing rule?', 'b2b-commerce')) . '\')"><span class="icon dashicons dashicons-trash"></span>' . esc_html__('Delete', 'b2b-commerce') . '</a>
+                    </td>
+                </tr>';
+                }
+
+                $content .= '
+            </tbody>
+        </table>';
+            }
+
+            $content .= '
+        </div>
+
+        <!-- Simple Help -->
+        <div class="b2b-admin-card">
+            <div class="b2b-admin-card-title"><span class="icon dashicons dashicons-info"></span>' . esc_html__('How It Works', 'b2b-commerce') . '</div>
+            <div style="padding: 20px;">
+                <h4>' . esc_html__('Simple Pricing Rules', 'b2b-commerce') . '</h4>
+                <p>' . __('Set different prices for different customer types:', 'b2b-commerce') . '</p>
+                <ul style="margin-left: 20px;">
+                    <li><strong>' . __('Wholesale Customer:', 'b2b-commerce') . '</strong> ' . __('Usually gets 10-20% discount', 'b2b-commerce') . '</li>
+                    <li><strong>' . __('Distributor:', 'b2b-commerce') . '</strong> ' . __('Usually gets 20-30% discount', 'b2b-commerce') . '</li>
+                    <li><strong>' . __('Retailer:', 'b2b-commerce') . '</strong> ' . __('Usually gets 5-15% discount', 'b2b-commerce') . '</li>
+                </ul>
+
+                <h4>' . __('Example Values', 'b2b-commerce') . '</h4>
+                <ul style="margin-left: 20px;">
+                    <li><strong>' . __('Percentage Discount:', 'b2b-commerce') . '</strong> ' . __('Enter -15 for 15% off', 'b2b-commerce') . '</li>
+                    <li><strong>' . __('Fixed Price:', 'b2b-commerce') . '</strong> ' . __('Enter 19.99 for exact price', 'b2b-commerce') . '</li>
+                    <li><strong>' . __('Min Quantity:', 'b2b-commerce') . '</strong> ' . __('Set minimum order amount', 'b2b-commerce') . '</li>
+                </ul>
+            </div>
+        </div>';
+
+            $this->render_admin_wrapper('b2b-pricing', $content);
+        }
+
+        // Save pricing rule with comprehensive error handling
+        private function save_pricing_rule()
+        {
+            try {
+                // Check if WooCommerce is active
+                if (! class_exists('WooCommerce')) {
+                    echo '<div class="notice notice-error"><p>' . esc_html__('WooCommerce is required for pricing rules.', 'b2b-commerce') . '</p></div>';
+                    return;
+                }
+
+                // Verify nonce and permissions
+                if (! isset($_POST['b2b_pricing_nonce']) || ! wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['b2b_pricing_nonce'])), 'b2b_pricing_action')) {
+                    echo '<div class="notice notice-error"><p>' . esc_html__('Security check failed.', 'b2b-commerce') . '</p></div>';
+                    return;
+                }
+
+                if (! current_user_can('manage_options')) {
+                    echo '<div class="notice notice-error"><p>' . esc_html__('You do not have permission to perform this action.', 'b2b-commerce') . '</p></div>';
+                    return;
+                }
+
+                // Validate required fields
+                $required_fields = ['role', 'type', 'price', 'min_qty'];
+                $errors          = [];
+
+                foreach ($required_fields as $field) {
+                    if (! isset($_POST[$field]) || empty(sanitize_text_field(wp_unslash($_POST[$field])))) {
+                        $errors[] = ucfirst(str_replace('_', ' ', $field)) . ' is required.';
+                    }
+                }
+
+                if (! empty($errors)) {
+                    echo '<div class="notice notice-error"><p>' . wp_kses_post(implode('<br>', $errors)) . '</p></div>';
+                    return;
+                }
+
+                // Sanitize and validate data
+                $role       = isset($_POST['role']) ? sanitize_text_field(wp_unslash($_POST['role'])) : '';
+                $type       = isset($_POST['type']) ? sanitize_text_field(wp_unslash($_POST['type'])) : '';
+                $price      = isset($_POST['price']) ? floatval(wp_unslash($_POST['price'])) : 0;
+                $min_qty    = isset($_POST['min_qty']) ? intval(wp_unslash($_POST['min_qty'])) : 0;
+                
+                // DEBUG: Check if b2b_customer role is being processed
+                if ($role === 'b2b_customer') {
+                    echo '<div class="notice notice-info"><p>DEBUG: Processing b2b_customer role with price: ' . esc_html($price) . '</p></div>';
+                }
+
+                $product_id = isset($_POST['product_id']) ? intval(wp_unslash($_POST['product_id'])) : 0;
+
+                // Validate price
+                if ($price == 0 && $type === 'percentage') {
+                    echo '<div class="notice notice-error"><p>' . esc_html__('Price cannot be zero for percentage discounts.', 'b2b-commerce') . '</p></div>';
+                    return;
+                }
+
+                // Validate minimum quantity
+                if ($min_qty < 1) {
+                    echo '<div class="notice notice-error"><p>' . esc_html__('Minimum quantity must be at least 1.', 'b2b-commerce') . '</p></div>';
+                    return;
+                }
+
+                // Insert into database with error handling
+                global $wpdb;
+                $table = $wpdb->prefix . 'b2b_pricing_rules';
+
+                // Ensure table exists
+                if (! $this->ensure_pricing_table_exists()) {
+                    echo '<div class="notice notice-error"><p>' . esc_html__('Database table could not be created. Please check your database permissions.', 'b2b-commerce') . '</p></div>';
+                    return;
+                }
+
+                $data = [
+                    'product_id' => $product_id,
+                    'role'       => $role,
+                    'user_id'    => 0,
+                    'group_id'   => 0,
+                    'geo_zone'   => '',
+                    'start_date' => '',
+                    'end_date'   => '',
+                    'min_qty'    => $min_qty,
+                    'max_qty'    => 0,
+                    'price'      => $price,
+                    'type'       => $type,
+                ];
+
+                // Check if this is an edit operation
+                $edit_rule_id = isset($_POST['edit_rule_id']) ? intval(wp_unslash($_POST['edit_rule_id'])) : 0;
+
+                if ($edit_rule_id > 0) {
+                    // Update existing rule
+                    $result  = $wpdb->update(
+                        $table, 
+                        $data, 
+                        ['id' => $edit_rule_id],
+                        ['%d', '%s', '%d', '%d', '%s', '%s', '%s', '%d', '%d', '%f', '%s'],
+                        ['%d']
+                    );
+                    $message = 'Pricing rule updated successfully!';
+
+                    // Debug logging removed for production
+                } else {
+                    // Insert new rule
+                    $result  = $wpdb->insert(
+                        $table, 
+                        $data,
+                        ['%d', '%s', '%d', '%d', '%s', '%s', '%s', '%d', '%d', '%f', '%s']
+                    );
+                    $message = 'Pricing rule saved successfully!';
+                }
+
+                if ($result === false) {
+                    // translators: %s is the database error message
+                    echo '<div class="notice notice-error"><p>' . sprintf(esc_html__('Failed to save pricing rule. Database error: %s', 'b2b-commerce'), esc_html($wpdb->last_error)) . '</p></div>';
+                } else {
+                    // DEBUG: Show success message with role info
+                    echo '<div class="notice notice-success"><p>Pricing rule saved successfully! Role: ' . esc_html($role) . ', Price: ' . esc_html($price) . '</p></div>';
+                    
+                    // Redirect with success message
+                    wp_redirect(admin_url('admin.php?page=b2b-pricing&updated=1'));
+                    exit;
+                }
+
+            } catch (Exception $e) {
+                // translators: %s is the error message
+                echo '<div class="notice notice-error"><p>' . sprintf(esc_html__('Error saving pricing rule: %s', 'b2b-commerce'), esc_html($e->getMessage())) . '</p></div>';
+            }
+        }
+
+        // Ensure pricing table exists
+        private function ensure_pricing_table_exists()
+        {
+            try {
+                global $wpdb;
+                $table = $wpdb->prefix . 'b2b_pricing_rules';
+
+                // Check if table exists
+                $exists = $wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s", $wpdb->esc_like($table)));
+
+                if ($exists !== $table) {
+
+                    if (class_exists('B2B\\PricingManager')) {
+                        B2B\PricingManager::create_pricing_table();
+
+                        // Check again
+                        $exists = $wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s", $wpdb->esc_like($table)));
+                        return $exists === $table;
+                    }
+                    return false;
+                }
+
+                return true;
+            } catch (Exception $e) {
+                // Error logging removed for production
+                return false;
+            }
+        }
+
+        // Email template customization page
+        public function email_templates_page()
+        {
+            // Handle form submission
+            if (isset($_POST['b2b_email_nonce']) && wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['b2b_email_nonce'])), 'b2b_email_templates')) {
+                $email_templates = [
+                    'user_approval_subject'  => isset($_POST['user_approval_subject']) ? sanitize_text_field(wp_unslash($_POST['user_approval_subject'])) : '',
+                    'user_approval_message'  => isset($_POST['user_approval_message']) ? wp_kses_post(wp_unslash($_POST['user_approval_message'])) : '',
+                    'user_rejection_subject' => isset($_POST['user_rejection_subject']) ? sanitize_text_field(wp_unslash($_POST['user_rejection_subject'])) : '',
+                    'user_rejection_message' => isset($_POST['user_rejection_message']) ? wp_kses_post(wp_unslash($_POST['user_rejection_message'])) : '',
+                    'welcome_subject'        => isset($_POST['welcome_subject']) ? sanitize_text_field(wp_unslash($_POST['welcome_subject'])) : '',
+                    'welcome_message'        => isset($_POST['welcome_message']) ? wp_kses_post(wp_unslash($_POST['welcome_message'])) : '',
+                    'order_status_subject'   => isset($_POST['order_status_subject']) ? sanitize_text_field(wp_unslash($_POST['order_status_subject'])) : '',
+                    'order_status_message'   => isset($_POST['order_status_message']) ? wp_kses_post(wp_unslash($_POST['order_status_message'])) : '',
+                    'pricing_change_subject' => isset($_POST['pricing_change_subject']) ? sanitize_text_field(wp_unslash($_POST['pricing_change_subject'])) : '',
+                    'pricing_change_message' => isset($_POST['pricing_change_message']) ? wp_kses_post(wp_unslash($_POST['pricing_change_message'])) : '',
+                ];
+
+                update_option('b2b_email_templates', $email_templates);
+                $success_message = '<div class="b2b-admin-card" style="color: #4caf50; border-color: #4caf50; background: #f1f8e9;"><span class="icon dashicons dashicons-yes-alt"></span> ' . __('Email templates saved successfully!', 'b2b-commerce') . '</div>';
+            }
+
+            $templates = get_option('b2b_email_templates', []);
+
+            $content = '
+<div class="b2b-admin-header">
+    <h1><span class="icon dashicons dashicons-email"></span>' . __('Email Templates', 'b2b-commerce') . '</h1>
+    <p>' . __('Customize email notifications for B2B users and administrators.', 'b2b-commerce') . '</p>
+</div>';
+
+            if (isset($success_message)) {
+                $content .= $success_message;
+            }
+
+            $content .= '
+<div class="b2b-admin-card">
+    <div class="b2b-admin-card-title"><span class="icon dashicons dashicons-email"></span>' . esc_html__('Email Template Management', 'b2b-commerce') . '</div>
+
+    <form method="post" class="b2b-admin-form">
+        ' . wp_nonce_field('b2b_email_templates', 'b2b_email_nonce', true, false) . '
+
+        <div class="b2b-admin-card" style="margin-bottom: 20px;">
+            <h3 style="margin: 0 0 15px 0; color: #23272f;">' . esc_html__('User Approval Notification', 'b2b-commerce') . '</h3>
+            <div class="b2b-admin-form-group">
+                <label for="user_approval_subject">' . esc_html__('Subject Line:', 'b2b-commerce') . '</label>
+                <input type="text" id="user_approval_subject" name="user_approval_subject" value="' . esc_attr($templates['user_approval_subject'] ?? __('Your B2B Account Has Been Approved', 'b2b-commerce')) . '" placeholder="' . esc_attr(__('Your B2B Account Has Been Approved', 'b2b-commerce')) . '">
+            </div>
+            <div class="b2b-admin-form-group">
+                <label for="user_approval_message">' . esc_html__('Message:', 'b2b-commerce') . '</label>
+                <textarea id="user_approval_message" name="user_approval_message" rows="6" placeholder="Dear {user_name},&#10;&#10;Congratulations! Your B2B account has been approved. You can now log in and access wholesale pricing.&#10;&#10;Login URL: {login_url}&#10;&#10;Best regards,&#10;{site_name}">' . esc_textarea($templates['user_approval_message'] ?? 'Dear {user_name},
+
+Congratulations! Your B2B account has been approved. You can now log in and access wholesale pricing.
+
+Login URL: {login_url}
+
+Best regards,
+{site_name}') . '</textarea>
+                <p style="font-size: 0.9em; color: #666; margin-top: 5px;">' . esc_html__('Available variables:', 'b2b-commerce') . ' {user_name}, {login_url}, {site_name}</p>
+            </div>
+        </div>
+
+        <div class="b2b-admin-card" style="margin-bottom: 20px;">
+            <h3 style="margin: 0 0 15px 0; color: #23272f;">' . esc_html__('User Rejection Notification', 'b2b-commerce') . '</h3>
+            <div class="b2b-admin-form-group">
+                <label for="user_rejection_subject">' . esc_html__('Subject Line:', 'b2b-commerce') . '</label>
+                <input type="text" id="user_rejection_subject" name="user_rejection_subject" value="' . esc_attr($templates['user_rejection_subject'] ?? 'B2B Account Application Status') . '" placeholder="B2B Account Application Status">
+            </div>
+            <div class="b2b-admin-form-group">
+                <label for="user_rejection_message">' . esc_html__('Message:', 'b2b-commerce') . '</label>
+                <textarea id="user_rejection_message" name="user_rejection_message" rows="6" placeholder="Dear {user_name},&#10;&#10;We regret to inform you that your B2B account application has been rejected. Please contact us for more information.&#10;&#10;Best regards,&#10;{site_name}">' . esc_textarea($templates['user_rejection_message'] ?? 'Dear {user_name},
+
+We regret to inform you that your B2B account application has been rejected. Please contact us for more information.
+
+Best regards,
+{site_name}') . '</textarea>
+                <p style="font-size: 0.9em; color: #666; margin-top: 5px;">' . esc_html__('Available variables:', 'b2b-commerce') . ' {user_name}, {site_name}</p>
+            </div>
+        </div>
+
+        <div class="b2b-admin-card" style="margin-bottom: 20px;">
+            <h3 style="margin: 0 0 15px 0; color: #23272f;">' . esc_html__('Welcome Email for New B2B Users', 'b2b-commerce') . '</h3>
+            <div class="b2b-admin-form-group">
+                <label for="welcome_subject">' . esc_html__('Subject Line:', 'b2b-commerce') . '</label>
+                <input type="text" id="welcome_subject" name="welcome_subject" value="' . esc_attr($templates['welcome_subject'] ?? 'Welcome to {site_name} B2B Platform') . '" placeholder="Welcome to {site_name} B2B Platform">
+            </div>
+            <div class="b2b-admin-form-group">
+                <label for="welcome_message">' . esc_html__('Message:', 'b2b-commerce') . '</label>
+                <textarea id="welcome_message" name="welcome_message" rows="6" placeholder="Dear {user_name},&#10;&#10;Welcome to our B2B platform! Your account has been created successfully.&#10;&#10;Login URL: {login_url}&#10;Dashboard: {dashboard_url}&#10;&#10;Best regards,&#10;{site_name}">' . esc_textarea($templates['welcome_message'] ?? 'Dear {user_name},
+
+Welcome to our B2B platform! Your account has been created successfully.
+
+Login URL: {login_url}
+Dashboard: {dashboard_url}
+
+Best regards,
+{site_name}') . '</textarea>
+                <p style="font-size: 0.9em; color: #666; margin-top: 5px;">' . esc_html__('Available variables:', 'b2b-commerce') . ' {user_name}, {login_url}, {dashboard_url}, {site_name}</p>
+            </div>
+        </div>
+
+        <div class="b2b-admin-card" style="margin-bottom: 20px;">
+            <h3 style="margin: 0 0 15px 0; color: #23272f;">' . esc_html__('Order Status Updates', 'b2b-commerce') . '</h3>
+            <div class="b2b-admin-form-group">
+                <label for="order_status_subject">' . esc_html__('Subject Line:', 'b2b-commerce') . '</label>
+                <input type="text" id="order_status_subject" name="order_status_subject" value="' . esc_attr($templates['order_status_subject'] ?? 'Order #{order_id} Status Update') . '" placeholder="Order #{order_id} Status Update">
+            </div>
+            <div class="b2b-admin-form-group">
+                <label for="order_status_message">' . esc_html__('Message:', 'b2b-commerce') . '</label>
+                <textarea id="order_status_message" name="order_status_message" rows="6" placeholder="Dear {user_name},&#10;&#10;Your order #{order_id} status has been updated to: {order_status}&#10;&#10;Order Total: {order_total}&#10;Order Date: {order_date}&#10;&#10;View Order: {order_url}&#10;&#10;Best regards,&#10;{site_name}">' . esc_textarea($templates['order_status_message'] ?? 'Dear {user_name},
+
+Your order #{order_id} status has been updated to: {order_status}
+
+Order Total: {order_total}
+Order Date: {order_date}
+
+View Order: {order_url}
+
+Best regards,
+{site_name}') . '</textarea>
+                <p style="font-size: 0.9em; color: #666; margin-top: 5px;">' . esc_html__('Available variables:', 'b2b-commerce') . ' {user_name}, {order_id}, {order_status}, {order_total}, {order_date}, {order_url}, {site_name}</p>
+            </div>
+        </div>
+
+        <div class="b2b-admin-card" style="margin-bottom: 20px;">
+            <h3 style="margin: 0 0 15px 0; color: #23272f;">' . esc_html__('Pricing Change Notifications', 'b2b-commerce') . '</h3>
+            <div class="b2b-admin-form-group">
+                <label for="pricing_change_subject">' . esc_html__('Subject Line:', 'b2b-commerce') . '</label>
+                <input type="text" id="pricing_change_subject" name="pricing_change_subject" value="' . esc_attr($templates['pricing_change_subject'] ?? 'Pricing Update Notification') . '" placeholder="Pricing Update Notification">
+            </div>
+            <div class="b2b-admin-form-group">
+                <label for="pricing_change_message">' . esc_html__('Message:', 'b2b-commerce') . '</label>
+                <textarea id="pricing_change_message" name="pricing_change_message" rows="6" placeholder="Dear {user_name},&#10;&#10;We wanted to inform you about recent pricing updates for your account.&#10;&#10;Please log in to view the latest pricing information.&#10;&#10;Login URL: {login_url}&#10;&#10;Best regards,&#10;{site_name}">' . esc_textarea($templates['pricing_change_message'] ?? 'Dear {user_name},
+
+We wanted to inform you about recent pricing updates for your account.
+
+Please log in to view the latest pricing information.
+
+Login URL: {login_url}
+
+Best regards,
+{site_name}') . '</textarea>
+                <p style="font-size: 0.9em; color: #666; margin-top: 5px;">' . esc_html__('Available variables:', 'b2b-commerce') . ' {user_name}, {login_url}, {site_name}</p>
+            </div>
+        </div>
+
+        <div class="b2b-admin-form-group">
+            <button type="submit" class="b2b-admin-btn b2b-admin-btn-success">
+                <span class="icon dashicons dashicons-saved"></span>' . esc_html__('Save Email Templates', 'b2b-commerce') . '
+            </button>
+        </div>
+    </form>
+</div>';
+
+            $this->render_admin_wrapper('b2b-emails', $content);
+        }
+
+        // Quotes upgrade page
+        public function quotes_upgrade_page()
+        {
+            if (! current_user_can('manage_options')) {
+                return;
+            }
+
+            $content = '<div class="b2b-admin-header"><h1><span class="icon dashicons dashicons-email-alt"></span>' . __('Quote Management', 'b2b-commerce') . '</h1><p>' . __('Quote management is available in B2B Commerce.', 'b2b-commerce') . '</p></div>';
+
+            $content .= '<div class="b2b-admin-card" style="text-align: center; padding: 40px;">
+                <div style="font-size: 48px; color: #0073aa; margin-bottom: 20px;">
+                    <span class="dashicons dashicons-star-filled"></span>
+                </div>
+                <h2 style="color: #0073aa; margin-bottom: 20px;">' . __('Upgrade to B2B Commerce', 'b2b-commerce') . '</h2>
+                <p style="font-size: 16px; color: #666; margin-bottom: 30px;">' . __('Get access to advanced quote management features:', 'b2b-commerce') . '</p>
+                
+                <div style="text-align: left; max-width: 600px; margin: 0 auto;">
+                    <ul style="list-style: none; padding: 0;">
+                        <li style="padding: 10px 0; border-bottom: 1px solid #eee;">
+                            <span class="dashicons dashicons-yes" style="color: #4caf50; margin-right: 10px;"></span>
+                            ' . __('Quote Request Management', 'b2b-commerce') . '
+                        </li>
+                        <li style="padding: 10px 0; border-bottom: 1px solid #eee;">
+                            <span class="dashicons dashicons-yes" style="color: #4caf50; margin-right: 10px;"></span>
+                            ' . __('Quote Approval/Rejection Workflow', 'b2b-commerce') . '
+                        </li>
+                        <li style="padding: 10px 0; border-bottom: 1px solid #eee;">
+                            <span class="dashicons dashicons-yes" style="color: #4caf50; margin-right: 10px;"></span>
+                            ' . __('Email Notifications for Quotes', 'b2b-commerce') . '
+                        </li>
+                        <li style="padding: 10px 0; border-bottom: 1px solid #eee;">
+                            <span class="dashicons dashicons-yes" style="color: #4caf50; margin-right: 10px;"></span>
+                            ' . __('Quote Status Tracking', 'b2b-commerce') . '
+                        </li>
+                        <li style="padding: 10px 0; border-bottom: 1px solid #eee;">
+                            <span class="dashicons dashicons-yes" style="color: #4caf50; margin-right: 10px;"></span>
+                            ' . __('Quote Analytics & Reporting', 'b2b-commerce') . '
+                        </li>
+                    </ul>
+                </div>
+                
+                <div style="margin-top: 30px;">
+                    <a href="#" class="button button-primary button-hero" style="font-size: 16px;">
+                        ' . __('Upgrade to Pro', 'b2b-commerce') . '
+                    </a>
+                </div>
+            </div>';
+
+            $this->render_admin_wrapper('b2b-quotes-upgrade', $content);
+        }
+
+        // Product Inquiries upgrade page
+        public function inquiries_upgrade_page()
+        {
+            if (! current_user_can('manage_options')) {
+                return;
+            }
+
+            $content = '<div class="b2b-admin-header"><h1><span class="icon dashicons dashicons-format-chat"></span>' . __('Product Inquiries', 'b2b-commerce') . '</h1><p>' . __('Product inquiries management is available in B2B Commerce.', 'b2b-commerce') . '</p></div>';
+
+            $content .= '<div class="b2b-admin-card" style="text-align: center; padding: 40px;">
+                <div style="font-size: 48px; color: #0073aa; margin-bottom: 20px;">
+                    <span class="dashicons dashicons-star-filled"></span>
+                </div>
+                <h2 style="color: #0073aa; margin-bottom: 20px;">' . __('Upgrade to B2B Commerce', 'b2b-commerce') . '</h2>
+                <p style="font-size: 16px; color: #666; margin-bottom: 30px;">' . __('Get access to advanced product inquiry features:', 'b2b-commerce') . '</p>
+                
+                <div style="text-align: left; max-width: 600px; margin: 0 auto;">
+                    <ul style="list-style: none; padding: 0;">
+                        <li style="padding: 10px 0; border-bottom: 1px solid #eee;">
+                            <span class="dashicons dashicons-yes" style="color: #4caf50; margin-right: 10px;"></span>
+                            ' . __('Product Inquiry Management', 'b2b-commerce') . '
+                        </li>
+                        <li style="padding: 10px 0; border-bottom: 1px solid #eee;">
+                            <span class="dashicons dashicons-yes" style="color: #4caf50; margin-right: 10px;"></span>
+                            ' . __('Inquiry Response System', 'b2b-commerce') . '
+                        </li>
+                        <li style="padding: 10px 0; border-bottom: 1px solid #eee;">
+                            <span class="dashicons dashicons-yes" style="color: #4caf50; margin-right: 10px;"></span>
+                            ' . __('Email Notifications for Inquiries', 'b2b-commerce') . '
+                        </li>
+                        <li style="padding: 10px 0; border-bottom: 1px solid #eee;">
+                            <span class="dashicons dashicons-yes" style="color: #4caf50; margin-right: 10px;"></span>
+                            ' . __('Inquiry Status Tracking', 'b2b-commerce') . '
+                        </li>
+                        <li style="padding: 10px 0; border-bottom: 1px solid #eee;">
+                            <span class="dashicons dashicons-yes" style="color: #4caf50; margin-right: 10px;"></span>
+                            ' . __('Customer Communication History', 'b2b-commerce') . '
+                        </li>
+                        <li style="padding: 10px 0; border-bottom: 1px solid #eee;">
+                            <span class="dashicons dashicons-yes" style="color: #4caf50; margin-right: 10px;"></span>
+                            ' . __('Inquiry Analytics & Reporting', 'b2b-commerce') . '
+                        </li>
+                    </ul>
+                </div>
+                
+                <div style="margin-top: 30px;">
+                    <a href="#" class="button button-primary button-hero" style="font-size: 16px;">
+                        ' . __('Upgrade to Pro', 'b2b-commerce') . '
+                    </a>
+                </div>
+            </div>';
+
+            $this->render_admin_wrapper('b2b-inquiries-upgrade', $content);
+        }
+
+        // Old quotes_page method - replaced with upgrade page
+        public function quotes_page_old()
+        {
+            if (! current_user_can('manage_options')) {
+                return;
+            }
+
+            // Migrate existing quotes to include user_email if missing
+            $quotes_updated = false;
+            foreach ($quotes as $index => $quote) {
+                if (! isset($quote['user_email']) && isset($quote['user_id'])) {
+                    $user                         = get_userdata($quote['user_id']);
+                    $quotes[$index]['user_email'] = $user ? $user->user_email : esc_html__('User not found', 'b2b-commerce');
+                    $quotes_updated               = true;
+                }
+            }
+
+            // Save updated quotes if any were modified
+            if ($quotes_updated) {
+                update_option('b2b_quote_requests', $quotes);
+            }
+
+            $content = '<div class="b2b-admin-header"><h1><span class="icon dashicons dashicons-email-alt"></span>' . esc_html__('Quotes', 'b2b-commerce') . '</h1><p>' . esc_html__('Manage incoming quote requests.', 'b2b-commerce') . '</p></div>';
+
+            // Show success message if quote was updated (these come from redirects after form submissions which have nonce verification)
+            if (isset($_GET['updated']) && sanitize_text_field(wp_unslash($_GET['updated'])) == '1') { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+                $status      = sanitize_text_field(wp_unslash($_GET['status'] ?? '')); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+                $status_text = ucfirst($status);
+                // translators: %s is the quote status (approved, rejected, etc.)
+                $content .= '<div class="notice notice-success is-dismissible"><p><strong>' . esc_html__('Success!', 'b2b-commerce') . '</strong> ' . sprintf(esc_html__('Quote has been %s.', 'b2b-commerce'), esc_html($status_text)) . '</p></div>';
+            }
+
+            // Add migration button if there are quotes without emails
+            $quotes_without_emails = 0;
+            foreach ($quotes as $quote) {
+                if (! isset($quote['user_email']) && isset($quote['user_id'])) {
+                    $quotes_without_emails++;
+                }
+            }
+
+            if ($quotes_without_emails > 0) {
+                $migrate_url = wp_nonce_url(admin_url('admin-post.php?action=b2b_migrate_quotes'), 'b2b_migrate_quotes');
+                $content .= '<div class="b2b-admin-card" style="margin-bottom: 20px; background: #fff3cd; border: 1px solid #ffeaa7;">';
+                $content .= '<div style="padding: 24px;">';
+                $content .= '<h4 style="margin: 0 0 10px 0; color: #856404;">⚠️ Data Migration Required</h4>';
+                $content .= '<p style="margin: 0 0 15px 0; color: #856404;">Found ' . $quotes_without_emails . ' quote request(s) with missing email data. Click the button below to fix this.</p>';
+                $content .= '<a href="' . esc_url($migrate_url) . '" class="b2b-admin-btn" style="background: #dc3545; color: #fff;">Migrate Quote Data</a>';
+                $content .= '</div>';
+                $content .= '</div>';
+            }
+
+            $content .= '<div class="b2b-admin-card">';
+            if (empty($quotes)) {
+                $content .= '<p>' . esc_html__('No quote requests found.', 'b2b-commerce') . '</p>';
+            } else {
+                $content .= '<table class="b2b-admin-table"><thead><tr><th>' . esc_html__('Date', 'b2b-commerce') . '</th><th>' . esc_html__('User', 'b2b-commerce') . '</th><th>' . esc_html__('Product', 'b2b-commerce') . '</th><th>' . esc_html__('Qty', 'b2b-commerce') . '</th><th>' . esc_html__('Message', 'b2b-commerce') . '</th><th>' . esc_html__('Status', 'b2b-commerce') . '</th><th>' . esc_html__('Actions', 'b2b-commerce') . '</th></tr></thead><tbody>';
+                foreach ($quotes as $index => $q) {
+                    $product = function_exists('wc_get_product') ? wc_get_product($q['product_id']) : null;
+                    $content .= '<tr>';
+                    $content .= '<td>' . esc_html($q['date'] ?? '') . '</td>';
+                    $content .= '<td>' . esc_html($q['user_email'] ?? esc_html__('No email', 'b2b-commerce')) . '</td>';
+                    $content .= '<td>' . esc_html($product ? $product->get_name() : ('#' . ($q['product_id'] ?? ''))) . '</td>';
+                    $content .= '<td>' . esc_html($q['quantity'] ?? '') . '</td>';
+                    $content .= '<td>' . esc_html($q['message'] ?? '') . '</td>';
+                    $content .= '<td>' . esc_html(ucfirst($q['status'] ?? 'pending')) . '</td>';
+                    $content .= '<td><button type="button" class="b2b-admin-btn b2b-quote-action" data-index="' . $index . '" data-action="approve">' . esc_html__('Approve', 'b2b-commerce') . '</button> <button type="button" class="b2b-admin-btn b2b-admin-btn-danger b2b-quote-action" data-index="' . $index . '" data-action="decline">' . esc_html__('Decline', 'b2b-commerce') . '</button> <button type="button" class="b2b-admin-btn b2b-admin-btn-danger b2b-delete-quote" data-index="' . $index . '">' . esc_html__('Delete', 'b2b-commerce') . '</button></td>';
+                    $content .= '</tr>';
+                }
+                $content .= '</tbody></table>';
+            }
+            $content .= '</div>';
+
+
+
+            $this->render_admin_wrapper('b2b-quotes', $content);
+        }
+
+        // Product Inquiries admin list
+        public function inquiries_page()
+        {
+            if (! current_user_can('manage_options')) {
+                return;
+            }
+
+            $content   = '<div class="b2b-admin-header"><h1><span class="icon dashicons dashicons-format-chat"></span>' . esc_html__('Product Inquiries', 'b2b-commerce') . '</h1><p>' . esc_html__('Manage incoming product inquiries.', 'b2b-commerce') . '</p></div>';
+            $content .= '<div class="b2b-admin-card">';
+            if (empty($inquiries)) {
+                $content .= '<p>' . esc_html__('No product inquiries found.', 'b2b-commerce') . '</p>';
+            } else {
+                $content .= '<table class="b2b-admin-table"><thead><tr><th style="width: 120px;">' . esc_html__('Date', 'b2b-commerce') . '</th><th style="width: 180px;">' . esc_html__('Email', 'b2b-commerce') . '</th><th style="width: 150px;">' . esc_html__('Product', 'b2b-commerce') . '</th><th style="width: 400px;">' . esc_html__('Message', 'b2b-commerce') . '</th><th style="width: 100px;">' . esc_html__('Status', 'b2b-commerce') . '</th><th style="width: 120px; text-align: center;">' . esc_html__('Actions', 'b2b-commerce') . '</th></tr></thead><tbody>';
+                foreach ($inquiries as $index => $inquiry) {
+                    $product = function_exists('wc_get_product') ? wc_get_product($inquiry['product_id']) : null;
+                    $content .= '<tr>';
+                    $content .= '<td>' . esc_html($inquiry['date'] ?? '') . '</td>';
+                    $content .= '<td>' . esc_html($inquiry['email'] ?? '') . '</td>';
+                    $content .= '<td>' . esc_html($product ? $product->get_name() : ('#' . ($inquiry['product_id'] ?? ''))) . '</td>';
+                    $content .= '<td><div class="message-content">' . esc_html($inquiry['message'] ?? '') . '</div></td>';
+                    $status       = $inquiry['status'] ?? 'pending';
+                    $status_class = 'b2b-status-' . $status;
+                    $content .= '<td><span class="b2b-status-badge ' . $status_class . '">' . esc_html(ucfirst($status)) . '</span></td>';
+                    $content .= '<td class="actions-cell">';
+                    if (($inquiry['status'] ?? 'pending') === 'pending') {
+                        $content .= '<button type="button" class="b2b-respond-btn" data-index="' . $index . '">' . esc_html__('Respond', 'b2b-commerce') . '</button>';
+                        $content .= '<button type="button" class="b2b-close-btn" data-index="' . $index . '">' . esc_html__('Close', 'b2b-commerce') . '</button>';
+                    } elseif (($inquiry['status'] ?? 'pending') === 'responded') {
+                        $content .= '<button type="button" class="b2b-view-response-btn" data-index="' . $index . '" data-response="' . esc_attr($inquiry['admin_response'] ?? '') . '" data-responded-date="' . esc_attr($inquiry['responded_date'] ?? '') . '" data-responded-by="' . esc_attr(get_userdata($inquiry['responded_by'] ?? 0)->display_name ?? 'Admin') . '">' . esc_html__('View Response', 'b2b-commerce') . '</button>';
+                        $content .= '<button type="button" class="b2b-close-btn" data-index="' . $index . '">' . esc_html__('Close', 'b2b-commerce') . '</button>';
+                    } elseif (($inquiry['status'] ?? 'pending') === 'closed') {
+                        $content .= '<button type="button" class="b2b-view-response-btn" data-index="' . $index . '" data-response="' . esc_attr($inquiry['admin_response'] ?? '') . '" data-responded-date="' . esc_attr($inquiry['responded_date'] ?? '') . '" data-responded-by="' . esc_attr(get_userdata($inquiry['responded_by'] ?? 0)->display_name ?? 'Admin') . '">' . esc_html__('View Response', 'b2b-commerce') . '</button>';
+                        $content .= '<span class="b2b-status-badge b2b-status-closed">' . esc_html__('Closed', 'b2b-commerce') . '</span>';
+                    }
+
+                    // Add delete button for all inquiries
+                    $content .= '<button type="button" class="b2b-delete-btn" data-index="' . $index . '">' . esc_html__('Delete', 'b2b-commerce') . '</button>';
+                    $content .= '</td>';
+                    $content .= '</tr>';
+                }
+                $content .= '</tbody></table>';
+            }
+            $content .= '</div>';
+
+            // Add response modal
+            $content .= '<div id="b2b-response-modal" style="display:none;" class="b2b-modal">';
+            $content .= '<div class="b2b-modal-content">';
+            $content .= '<span class="b2b-modal-close">&times;</span>';
+            $content .= '<h3>' . esc_html__('Respond to Inquiry', 'b2b-commerce') . '</h3>';
+            $content .= '<form method="post" action="' . admin_url('admin-post.php') . '">';
+            $content .= '<input type="hidden" name="action" value="b2b_update_inquiry">';
+            $content .= wp_nonce_field('b2b_update_inquiry', '_wpnonce', true, false);
+            $content .= '<input type="hidden" name="inquiry_index" id="inquiry_index">';
+            $content .= '<input type="hidden" name="status" id="inquiry_status" value="responded">';
+            $content .= '<p><label>' . __('Your Response:', 'b2b-commerce') . '<br><textarea class="b2b-admin-textarea" name="admin_response" rows="5" style="width:100%;" required></textarea></label></p>';
+            $content .= '<p><small style="color: #666; font-style: italic;">' . __('Note: Email notifications are disabled on localhost. Response will be saved but not sent via email.', 'b2b-commerce') . '</small></p>';
+            $content .= '<p><button type="submit" class="b2b-admin-btn">' . __('Save Response', 'b2b-commerce') . '</button></p>';
+            $content .= '</form>';
+            $content .= '</div>';
+            $content .= '</div>';
+
+            // Add view response modal
+            $content .= '<div id="b2b-view-response-modal" style="display:none;" class="b2b-modal">';
+            $content .= '<div class="b2b-modal-content">';
+            $content .= '<span class="b2b-modal-close">&times;</span>';
+            $content .= '<h3>' . __('View Response', 'b2b-commerce') . '</h3>';
+            $content .= '<div id="response-content" style="background: #f8f9fa; padding: 24px; border-radius: 4px; margin-bottom: 20px;"></div>';
+            $content .= '<p><button type="button" class="b2b-admin-btn" onclick="$(\'#b2b-view-response-modal\').hide();">' . __('Close', 'b2b-commerce') . '</button></p>';
+            $content .= '</div>';
+            $content .= '</div>';
+
+            // Add delete confirmation modal
+            $content .= '<div id="b2b-delete-modal" style="display:none;" class="b2b-modal">';
+            $content .= '<div class="b2b-modal-content">';
+            $content .= '<span class="b2b-modal-close">&times;</span>';
+            $content .= '<h3>' . __('Delete Inquiry', 'b2b-commerce') . '</h3>';
+            $content .= '<p>' . __('Are you sure you want to delete this inquiry? This action cannot be undone.', 'b2b-commerce') . '</p>';
+            $content .= '<form method="post" action="' . admin_url('admin-post.php') . '">';
+            $content .= '<input type="hidden" name="action" value="b2b_delete_inquiry">';
+            $content .= wp_nonce_field('b2b_delete_inquiry', '_wpnonce', true, false);
+            $content .= '<input type="hidden" name="inquiry_index" id="delete_inquiry_index">';
+            $content .= '<p><button type="submit" class="b2b-admin-btn b2b-admin-btn-danger">' . __('Delete', 'b2b-commerce') . '</button> <button type="button" class="b2b-admin-btn" onclick="$(\'#b2b-delete-modal\').hide();">' . __('Cancel', 'b2b-commerce') . '</button></p>';
+            $content .= '</form>';
+            $content .= '</div>';
+            $content .= '</div>';
+
+
+            $this->render_admin_wrapper('b2b-inquiries', $content);
+        }
+
+        // Handle quote status updates
+        public function handle_update_quote()
+        {
+            try {
+                if (! current_user_can('manage_options')) {
+                    wp_die(esc_html__('Unauthorized access.', 'b2b-commerce'));
+                }
+
+                // Verify nonce for security
+                if (!isset($_GET['_wpnonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_GET['_wpnonce'])), 'b2b_update_quote')) {
+                    wp_die(esc_html__('Security check failed.', 'b2b-commerce'));
+                }
+
+                $index  = isset($_GET['quote']) ? intval(wp_unslash($_GET['quote'])) : -1;
+                $status = sanitize_text_field(wp_unslash($_GET['status'] ?? ''));
+
+                if ($index < 0 || ! in_array($status, ['approved', 'declined'], true)) {
+                    wp_die(esc_html__('Invalid request parameters.', 'b2b-commerce'));
+                }
+
+                if (! wp_verify_nonce(sanitize_text_field(wp_unslash($_GET['_wpnonce'] ?? '')), 'b2b_update_quote_' . $index)) {
+                    wp_die(esc_html__('Security check failed.', 'b2b-commerce'));
+                }
+
+                $quotes = get_option('b2b_quote_requests', []);
+                if (! isset($quotes[$index])) {
+                    wp_die(esc_html__('Quote not found.', 'b2b-commerce'));
+                }
+
+                $quotes[$index]['status']     = $status;
+                $quotes[$index]['updated_at'] = current_time('mysql');
+                $quotes[$index]['updated_by'] = get_current_user_id();
+
+                $result = update_option('b2b_quote_requests', $quotes);
+
+                if (! $result) {
+                    wp_die(esc_html__('Failed to update quote status.', 'b2b-commerce'));
+                }
+
+                                $this->clear_b2b_caches();
+
+                // Send email notification to customer
+                $this->send_quote_status_email($quotes[$index], $status);
+
+                wp_redirect(admin_url('admin.php?page=b2b-quotes&updated=1&status=' . $status));
+                exit;
+
+            } catch (Exception $e) {
+                // Error logging removed for production
+                wp_die(esc_html__('An error occurred while updating the quote.', 'b2b-commerce'));
+            }
+        }
+
+        // AJAX handler for quote updates
+        public function handle_update_quote_ajax()
+        {
+            try {
+                if (! current_user_can('manage_options')) {
+                    wp_send_json_error(esc_html__('Unauthorized access.', 'b2b-commerce'));
+                }
+
+                // Verify nonce for security
+                if (!isset($_POST['nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['nonce'])), 'b2b_update_quote_ajax')) {
+                    wp_send_json_error(esc_html__('Security check failed.', 'b2b-commerce'));
+                }
+
+                // Validate and sanitize input
+                $index  = isset($_POST['quote_index']) ? absint(wp_unslash($_POST['quote_index'])) : -1;
+                $status = sanitize_text_field(wp_unslash($_POST['status'] ?? ''));
+
+                if ($index < 0 || ! in_array($status, ['approved', 'declined'], true)) {
+                    wp_send_json_error(__('Invalid request parameters.', 'b2b-commerce'));
+                }
+
+                $quotes = get_option('b2b_quote_requests', []);
+                if (! isset($quotes[$index])) {
+                    wp_send_json_error(__('Quote not found.', 'b2b-commerce'));
+                }
+
+                $quotes[$index]['status']     = $status;
+                $quotes[$index]['updated_at'] = current_time('mysql');
+                $quotes[$index]['updated_by'] = get_current_user_id();
+
+                $result = update_option('b2b_quote_requests', $quotes);
+
+                if (! $result) {
+                    wp_send_json_error(__('Failed to update quote status.', 'b2b-commerce'));
+                }
+
+                                $this->clear_b2b_caches();
+
+                // Send email notification
+                $this->send_quote_status_email($quotes[$index], $status);
+
+                wp_send_json_success([
+                    // translators: %s is the quote status (approved, rejected, etc.)
+                    'message' => sprintf(__('Quote has been %s.', 'b2b-commerce'), ucfirst($status)),
+                    'status'  => $status,
+                ]);
+
+            } catch (Exception $e) {
+                // Error logging removed for production
+                wp_send_json_error(__('An error occurred while updating the quote.', 'b2b-commerce'));
+            }
+        }
+
+        // Handle inquiry status updates
+        public function handle_update_inquiry()
+        {
+            if (! current_user_can('manage_options')) {
+                wp_die(esc_html__('You do not have sufficient permissions to access this page.', 'b2b-commerce'));
+            }
+
+            check_admin_referer('b2b_update_inquiry');
+
+            $inquiry_index  = isset($_POST['inquiry_index']) ? intval(wp_unslash($_POST['inquiry_index'])) : 0;
+            $new_status     = isset($_POST['status']) ? sanitize_text_field(wp_unslash($_POST['status'])) : '';
+            $admin_response = isset($_POST['admin_response']) ? sanitize_textarea_field(wp_unslash($_POST['admin_response'])) : '';
+
+            $inquiries = get_option('b2b_product_inquiries', []);
+
+            if (isset($inquiries[$inquiry_index])) {
+                $inquiries[$inquiry_index]['status']         = $new_status;
+                $inquiries[$inquiry_index]['admin_response'] = $admin_response;
+                $inquiries[$inquiry_index]['responded_date'] = current_time('mysql');
+                $inquiries[$inquiry_index]['responded_by']   = get_current_user_id();
+
+                update_option('b2b_product_inquiries', $inquiries);
+
+                // Email functionality removed for localhost compatibility
+                // If you need email functionality, configure SMTP settings
+
+                wp_redirect(admin_url('admin.php?page=b2b-inquiries&updated=1'));
+                exit;
+            }
+
+            wp_redirect(admin_url('admin.php?page=b2b-inquiries&error=1'));
+            exit;
+        }
+
+        // Email function kept for future use but commented out
+
+        // Handle inquiry deletion
+        public function handle_delete_inquiry()
+        {
+            if (! current_user_can('manage_options')) {
+                wp_die(esc_html__('You do not have sufficient permissions to access this page.', 'b2b-commerce'));
+            }
+
+            check_admin_referer('b2b_delete_inquiry');
+
+            $inquiry_index = isset($_POST['inquiry_index']) ? intval(wp_unslash($_POST['inquiry_index'])) : 0;
+            $inquiries     = get_option('b2b_product_inquiries', []);
+
+            if (isset($inquiries[$inquiry_index])) {
+                // Remove the inquiry from the array
+                unset($inquiries[$inquiry_index]);
+                // Reindex the array
+                $inquiries = array_values($inquiries);
+                update_option('b2b_product_inquiries', $inquiries);
+
+                wp_redirect(admin_url('admin.php?page=b2b-inquiries&deleted=1'));
+                exit;
+            }
+
+            wp_redirect(admin_url('admin.php?page=b2b-inquiries&error=1'));
+            exit;
+        }
+
+        // Handle quote data migration
+        public function handle_migrate_quotes()
+        {
+            if (! current_user_can('manage_options')) {
+                wp_die(esc_html__('You do not have sufficient permissions to access this page.', 'b2b-commerce'));
+            }
+
+            check_admin_referer('b2b_migrate_quotes');
+
+            $quotes         = get_option('b2b_quote_requests', []);
+            $migrated_count = 0;
+
+            foreach ($quotes as $index => $quote) {
+                if (! isset($quote['user_email']) && isset($quote['user_id'])) {
+                    $user                         = get_userdata($quote['user_id']);
+                    $quotes[$index]['user_email'] = $user ? $user->user_email : esc_html__('User not found', 'b2b-commerce');
+                    $migrated_count++;
+                }
+            }
+
+            if ($migrated_count > 0) {
+                update_option('b2b_quote_requests', $quotes);
+                wp_redirect(admin_url('admin.php?page=b2b-quotes&migrated=' . $migrated_count));
+            } else {
+                wp_redirect(admin_url('admin.php?page=b2b-quotes&no_migration=1'));
+            }
+            exit;
+        }
+
+        public function register_settings()
+        {
+            // Settings are now handled directly in settings_page()
+            // No need for WordPress settings API registration
+        }
+
+        public function field_company_required()
+        {
+            // This method is no longer needed
+            // Settings are handled directly in settings_page()
+        }
+
+        public function validate_settings($input)
+        {
+            // This method is no longer needed
+            // Settings validation is handled directly in settings_page()
+            return $input;
+        }
+
+        // Analytics page
+        public function analytics_page()
+        {
+
+            // Get WooCommerce analytics
+            $total_revenue   = 0;
+            $total_orders    = 0;
+            $monthly_revenue = 0;
+            $recent_orders   = [];
+
+            if (class_exists('WooCommerce') && function_exists('wc_get_orders')) {
+                try {
+                    $all_orders   = wc_get_orders(['limit' => -1, 'status' => 'completed']);
+                    $total_orders = count($all_orders);
+
+                    foreach ($all_orders as $order) {
+                        if (method_exists($order, 'get_total')) {
+                            $total_revenue += $order->get_total();
+                        }
+                    }
+
+                    // Get monthly revenue
+                    $current_month  = gmdate('Y-m');
+                    $monthly_orders = wc_get_orders([
+                        'limit'        => -1,
+                        'status'       => 'completed',
+                        'date_created' => '>=' . $current_month . '-01',
+                    ]);
+
+                    foreach ($monthly_orders as $order) {
+                        if (method_exists($order, 'get_total')) {
+                            $monthly_revenue += $order->get_total();
+                        }
+                    }
+
+                    // Get recent orders
+                    $recent_orders = wc_get_orders(['limit' => 5, 'orderby' => 'date', 'order' => 'DESC']);
+                } catch (Exception $e) {
+                    // Error logging removed for production
+                }
+            }
+
+            // Get analytics data (removed caching for real-time data)
+            $total_users   = count(get_users(['role__in' => ['b2b_customer', 'wholesale_customer', 'distributor', 'retailer']]));
+            $pending_users = count(get_users([
+                'role__in'   => ['b2b_customer', 'wholesale_customer', 'distributor', 'retailer'],
+                'meta_key'   => 'b2b_approval_status',
+                'meta_value' => 'pending',
+            ]));
+            $approved_users = count(get_users([
+                'role__in'   => ['b2b_customer', 'wholesale_customer', 'distributor', 'retailer'],
+                'meta_key'   => 'b2b_approval_status',
+                'meta_value' => 'approved',
+            ]));
+
+            // Get WooCommerce analytics
+            $total_revenue = 0;
+            $total_orders = 0;
+            if (class_exists('WooCommerce') && function_exists('wc_get_orders')) {
+                try {
+                    $all_orders = wc_get_orders(['limit' => -1, 'status' => 'completed']);
+                    $total_orders = count($all_orders);
+                    foreach ($all_orders as $order) {
+                        if (method_exists($order, 'get_total')) {
+                            $total_revenue += $order->get_total();
+                        }
+                    }
+                } catch (Exception $e) {
+                    // Handle errors gracefully
+                }
+            }
+
+            // Get pricing rules count (removed caching for real-time data)
+            global $wpdb;
+            $table = $wpdb->prefix . 'b2b_pricing_rules';
+            $pricing_rules_count = 0;
+            $table_exists = $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = %s AND table_name = %s", DB_NAME, $table));
+            if ($table_exists) {
+                $pricing_rules_count = $wpdb->get_var("SELECT COUNT(*) FROM `" . esc_sql($table) . "`");
+            }
+
+            $content = '
+<div class="b2b-admin-header">
+    <h1><span class="icon dashicons dashicons-chart-line"></span>Analytics</h1>
+    <p>Track B2B performance metrics, sales analytics, and business insights.</p>
+</div>
+
+<!-- Key Metrics Overview -->
+<div class="b2b-stats-grid">
+    <div class="b2b-stat-card">
+        <div class="stat-icon dashicons dashicons-groups"></div>
+        <div class="stat-value">' . number_format($total_users) . '</div>
+        <div class="stat-label">' . __('Total B2B Users', 'b2b-commerce') . '</div>
+    </div>
+    <div class="b2b-stat-card">
+        <div class="stat-icon dashicons dashicons-yes-alt"></div>
+        <div class="stat-value">' . number_format($approved_users) . '</div>
+        <div class="stat-label">' . __('Approved Users', 'b2b-commerce') . '</div>
+    </div>
+    <div class="b2b-stat-card">
+        <div class="stat-icon dashicons dashicons-clock"></div>
+        <div class="stat-value">' . number_format($pending_users) . '</div>
+        <div class="stat-label">' . __('Pending Approvals', 'b2b-commerce') . '</div>
+    </div>
+    <div class="b2b-stat-card">
+        <div class="stat-icon dashicons dashicons-cart"></div>
+        <div class="stat-value">' . number_format($total_orders) . '</div>
+        <div class="stat-label">' . __('Total Orders', 'b2b-commerce') . '</div>
+    </div>
+    <div class="b2b-stat-card">
+        <div class="stat-icon dashicons dashicons-money-alt"></div>
+        <div class="stat-value">' . CurrencyHelper::format_currency($total_revenue) . '</div>
+        <div class="stat-label">' . __('Total Revenue', 'b2b-commerce') . '</div>
+    </div>
+    <div class="b2b-stat-card">
+        <div class="stat-icon dashicons dashicons-tag"></div>
+        <div class="stat-value">' . number_format($pricing_rules_count) . '</div>
+        <div class="stat-label">' . __('Pricing Rules', 'b2b-commerce') . '</div>
+    </div>
+</div>
+
+<!-- Revenue Analytics -->
+<div class="b2b-admin-card">
+    <div class="b2b-admin-card-title"><span class="icon dashicons dashicons-chart-area"></span>' . __('Revenue Analytics', 'b2b-commerce') . '</div>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin-top: 20px;">
+        <div style="padding: 20px; background: linear-gradient(135deg, #4caf50, #388e3c); color: white; border-radius: 8px;">
+            <h3 class="analytics-title" style="margin: 0 0 20px 0; font-size: 1.2em;">' . __('Total Revenue', 'b2b-commerce') . '</h3>
+            <div style="font-size: 2em; font-weight: bold;">' . CurrencyHelper::format_currency($total_revenue) . '</div>
+            <p style="margin: 10px 0 0 0; opacity: 0.9;">' . __('All-time revenue from B2B orders', 'b2b-commerce') . '</p>
+        </div>
+        <div  style="padding: 20px; background: linear-gradient(135deg, #2196f3, #1976d2); color: white; border-radius: 8px;">
+            <h3 class="analytics-title" style="margin: 0 0 20px 0; font-size: 1.2em;">' . __('Monthly Revenue', 'b2b-commerce') . '</h3>
+            <div style="font-size: 2em; font-weight: bold;">' . CurrencyHelper::format_currency($monthly_revenue) . '</div>
+            <p style="margin: 10px 0 0 0; opacity: 0.9;">' . 
+                // translators: %s is the month and year (e.g., "January 2024")
+                sprintf(__('Revenue for %s', 'b2b-commerce'), gmdate('F Y')) . '</p>
+        </div>
+        <div  style="padding: 20px; background: linear-gradient(135deg, #ff9800, #f57c00); color: white; border-radius: 8px;">
+            <h3 class="analytics-title" style="margin: 0 0 20px 0; font-size: 1.2em;">' . esc_html__('Average Order Value', 'b2b-commerce') . '</h3>
+            <div style="font-size: 2em; font-weight: bold;">' . CurrencyHelper::format_currency($total_orders > 0 ? $total_revenue / $total_orders : 0) . '</div>
+            <p style="margin: 10px 0 0 0; opacity: 0.9;">Average revenue per order</p>
+        </div>
+    </div>
+</div>
+
+<!-- User Analytics -->
+<div class="b2b-admin-card">
+    <div class="b2b-admin-card-title"><span class="icon dashicons dashicons-groups"></span>' . __('User Analytics', 'b2b-commerce') . '</div>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-top: 20px;">
+        <div style="padding: 24px; background: #f8f9fa; border-radius: 8px; text-align: center;">
+            <div style="font-size: 2em; color: #2196f3; font-weight: bold; margin-bottom: 10px;">' . number_format($total_users) . '</div>
+            <div style="color: #666; font-size: 0.9em;">' . __('Total B2B Users', 'b2b-commerce') . '</div>
+        </div>
+        <div style="padding: 24px; background: #f8f9fa; border-radius: 8px; text-align: center;">
+            <div style="font-size: 2em; color: #4caf50; font-weight: bold; margin-bottom: 10px;">' . number_format($approved_users) . '</div>
+            <div style="color: #666; font-size: 0.9em;">' . __('Approved Users', 'b2b-commerce') . '</div>
+        </div>
+        <div style="padding: 24px; background: #f8f9fa; border-radius: 8px; text-align: center;">
+            <div style="font-size: 2em; color: #ff9800; font-weight: bold; margin-bottom: 10px;">' . number_format($pending_users) . '</div>
+            <div style="color: #666; font-size: 0.9em;">' . __('Pending Approvals', 'b2b-commerce') . '</div>
+        </div>
+        <div style="padding: 24px; background: #f8f9fa; border-radius: 8px; text-align: center;">
+            <div style="font-size: 2em; color: #9c27b0; font-weight: bold; margin-bottom: 10px;">' . ($total_users > 0 ? round(($approved_users / $total_users) * 100, 1) : '0') . '%</div>
+            <div style="color: #666; font-size: 0.9em;">' . __('Approval Rate', 'b2b-commerce') . '</div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Orders -->
+<div class="b2b-admin-card">
+    <div class="b2b-admin-card-title"><span class="icon dashicons dashicons-cart"></span>' . __('Recent Orders', 'b2b-commerce') . '</div>';
+
+            if (! empty($recent_orders)) {
+                $content .= '
+    <table class="b2b-admin-table">
+        <thead>
+            <tr>
+                <th>Order ID</th>
+                <th>Customer</th>
+                <th>Date</th>
+                <th>Status</th>
+                <th>Total</th>
+            </tr>
+        </thead>
+        <tbody>';
+
+                foreach ($recent_orders as $order) {
+                    // Handle both WC_Order and WC_Order_Refund objects
+                    if ($order instanceof WC_Order_Refund) {
+                        // For refunds, get customer from parent order
+                        $parent_order = wc_get_order($order->get_parent_id());
+                        $customer_id = $parent_order ? $parent_order->get_customer_id() : null;
+                    } else {
+                        // For regular orders
+                        $customer_id = method_exists($order, 'get_customer_id') ? $order->get_customer_id() : null;
+                    }
+                    
+                    $customer      = $customer_id ? get_userdata($customer_id) : null;
+                    $customer_name = $customer ? $customer->display_name : 'Guest';
+
+                    // Handle status badge for both orders and refunds
+                    $order_status = $order->get_status();
+                    if ($order instanceof WC_Order_Refund) {
+                        $status_class = 'danger';
+                        $status_text = 'Refund';
+                    } else {
+                        $status_class = $order_status === 'completed' ? 'success' : 'warning';
+                        $status_text = ucfirst($order_status);
+                    }
+
+                    // Safe method calls with fallbacks for analytics section
+                    $order_id = method_exists($order, 'get_id') ? $order->get_id() : 'N/A';
+                    $order_date = method_exists($order, 'get_date_created') && $order->get_date_created() ? $order->get_date_created()->date('M j, Y') : 'N/A';
+                    $order_total = method_exists($order, 'get_total') ? $order->get_total() : 0;
+
+                    $content .= '
+            <tr>
+                <td>#' . $order_id . '</td>
+                <td>' . esc_html($customer_name) . '</td>
+                <td>' . $order_date . '</td>
+                <td><span class="b2b-badge b2b-badge-' . $status_class . '">' . $status_text . '</span></td>
+                <td>' . CurrencyHelper::format_currency($order_total) . '</td>
+            </tr>';
+                }
+
+                $content .= '
+        </tbody>
+    </table>';
+            } else {
+                $content .= '
+    <div style="text-align: center; padding: 40px; color: #666;">
+        <div class="dashicons dashicons-cart" style="font-size: 3em; color: #ddd; margin-bottom: 15px;"></div>
+        <p>No orders found. Orders will appear here once customers start placing orders.</p>
+    </div>';
+            }
+
+            $content .= '
+</div>
+
+<!-- Performance Metrics -->
+<div class="b2b-admin-card">
+    <div class="b2b-admin-card-title"><span class="icon dashicons dashicons-chart-bar"></span>Performance Metrics</div>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin-top: 20px;">
+        <div style="padding: 20px; background: #f8f9fa; border-radius: 8px;">
+            <h4 style="margin: 0 0 10px 0; color: #23272f;">User Growth</h4>
+            <div style="font-size: 1.5em; font-weight: bold; color: #2196f3;">' . number_format($total_users) . '</div>
+            <p style="margin: 15px 0 5px 0; color: #666; font-size: 0.9em;">Total registered B2B users</p>
+        </div>
+        <div style="padding: 20px; background: #f8f9fa; border-radius: 8px;">
+            <h4 style="margin: 0 0 10px 0; color: #23272f;">Order Volume</h4>
+            <div style="font-size: 1.5em; font-weight: bold; color: #4caf50;">' . number_format($total_orders) . '</div>
+            <p style="margin: 15px 0 5px 0; color: #666; font-size: 0.9em;">Total completed orders</p>
+        </div>
+        <div style="padding: 20px; background: #f8f9fa; border-radius: 8px;">
+            <h4 style="margin: 0 0 10px 0; color: #23272f;">Revenue Growth</h4>
+            <div style="font-size: 1.5em; font-weight: bold; color: #ff9800;">' . CurrencyHelper::format_currency($total_revenue) . '</div>
+            <p style="margin: 15px 0 5px 0; color: #666; font-size: 0.9em;">Total revenue generated</p>
+        </div>
+        <div style="padding: 20px; background: #f8f9fa; border-radius: 8px;">
+            <h4 style="margin: 0 0 10px 0; color: #23272f;">Pricing Rules</h4>
+            <div style="font-size: 1.5em; font-weight: bold; color: #9c27b0;">' . number_format($pricing_rules_count) . '</div>
+            <p style="margin: 15px 0 5px 0; color: #666; font-size: 0.9em;">Active pricing rules</p>
+        </div>
+    </div>
+</div>';
+
+            $this->render_admin_wrapper('b2b-analytics', $content);
+        }
+
+        // Test page
+        public function test_page()
+        {
+            // Run comprehensive tests
+            $tests = $this->run_system_tests();
+
+            $content = '
+<div class="b2b-admin-header">
+    <h1><span class="icon dashicons dashicons-admin-tools"></span>' . __('System Test', 'b2b-commerce') . '</h1>
+    <p>' . __('Run various checks to ensure B2B Commerce is functioning correctly.', 'b2b-commerce') . '</p>
+</div>
+
+<!-- System Status Overview -->
+<div class="b2b-admin-card">
+    <div class="b2b-admin-card-title"><span class="icon dashicons dashicons-admin-tools"></span>' . esc_html__('System Status Overview', 'b2b-commerce') . '</div>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+        <div style="padding: 24px; background: #f8f9fa; border-radius: 6px;">
+            <h4 style="margin: 0 0 5px 0; color: #23272f;">' . __('WooCommerce', 'b2b-commerce') . '</h4>
+            <p style="margin: 0; color: ' . ($tests['woocommerce']['status'] === 'OK' ? '#4caf50' : '#f44336') . ';">
+                <span class="dashicons dashicons-' . ($tests['woocommerce']['status'] === 'OK' ? 'yes-alt' : 'no-alt') . '"></span>
+                ' . $tests['woocommerce']['message'] . '
+            </p>
+        </div>
+        <div style="padding: 24px; background: #f8f9fa; border-radius: 6px;">
+            <h4 style="margin: 0 0 5px 0; color: #23272f;">' . __('Database', 'b2b-commerce') . '</h4>
+            <p style="margin: 0; color: ' . ($tests['database']['status'] === 'OK' ? '#4caf50' : '#f44336') . ';">
+                <span class="dashicons dashicons-' . ($tests['database']['status'] === 'OK' ? 'yes-alt' : 'no-alt') . '"></span>
+                ' . $tests['database']['message'] . '
+            </p>
+        </div>
+        <div style="padding: 24px; background: #f8f9fa; border-radius: 6px;">
+            <h4 style="margin: 0 0 5px 0; color: #23272f;">' . __('Database Tables', 'b2b-commerce') . '</h4>
+            <p style="margin: 0; color: ' . ($tests['tables']['status'] === 'OK' ? '#4caf50' : '#f44336') . ';">
+                <span class="dashicons dashicons-' . ($tests['tables']['status'] === 'OK' ? 'yes-alt' : 'no-alt') . '"></span>
+                ' . $tests['tables']['message'] . '
+            </p>
+        </div>
+        <div style="padding: 24px; background: #f8f9fa; border-radius: 6px;">
+            <h4 style="margin: 0 0 5px 0; color: #23272f;">' . __('Email', 'b2b-commerce') . '</h4>
+            <p style="margin: 0; color: ' . ($tests['email']['status'] === 'OK' ? '#4caf50' : '#f44336') . ';">
+                <span class="dashicons dashicons-' . ($tests['email']['status'] === 'OK' ? 'yes-alt' : 'no-alt') . '"></span>
+                ' . $tests['email']['message'] . '
+            </p>
+        </div>
+        <div style="padding: 24px; background: #f8f9fa; border-radius: 6px;">
+            <h4 style="margin: 0 0 5px 0; color: #23272f;">' . __('Permissions', 'b2b-commerce') . '</h4>
+            <p style="margin: 0; color: ' . ($tests['permissions']['status'] === 'OK' ? '#4caf50' : '#f44336') . ';">
+                <span class="dashicons dashicons-' . ($tests['permissions']['status'] === 'OK' ? 'yes-alt' : 'no-alt') . '"></span>
+                ' . $tests['permissions']['message'] . '
+            </p>
+        </div>
+        <div style="padding: 24px; background: #f8f9fa; border-radius: 6px;">
+            <h4 style="margin: 0 0 5px 0; color: #23272f;">' . __('User Roles', 'b2b-commerce') . '</h4>
+            <p style="margin: 0; color: ' . ($tests['user_roles']['status'] === 'OK' ? '#4caf50' : '#f44336') . ';">
+                <span class="dashicons dashicons-' . ($tests['user_roles']['status'] === 'OK' ? 'yes-alt' : 'no-alt') . '"></span>
+                ' . $tests['user_roles']['message'] . '
+            </p>
+        </div>
+        <div style="padding: 24px; background: #f8f9fa; border-radius: 6px;">
+            <h4 style="margin: 0 0 5px 0; color: #23272f;">' . __('Plugin Version', 'b2b-commerce') . '</h4>
+            <p style="margin: 0; color: #2196f3;">
+                <span class="dashicons dashicons-info"></span>
+                v' . B2B_COMMERCE_VERSION . '
+            </p>
+        </div>
+    </div>
+</div>
+
+<!-- Detailed Test Results -->
+<div class="b2b-admin-card">
+    <div class="b2b-admin-card-title"><span class="icon dashicons dashicons-list-view"></span>' . esc_html__('Detailed Test Results', 'b2b-commerce') . '</div>
+    <table class="b2b-admin-table">
+        <thead>
+            <tr>
+                <th>' . __('Component', 'b2b-commerce') . '</th>
+                <th>' . __('Status', 'b2b-commerce') . '</th>
+                <th>' . __('Details', 'b2b-commerce') . '</th>
+            </tr>
+        </thead>
+        <tbody>';
+
+            foreach ($tests['detailed'] as $component => $test) {
+                $status_color = $test['status'] === 'OK' ? '#4caf50' : '#f44336';
+                $status_icon  = $test['status'] === 'OK' ? 'yes-alt' : 'no-alt';
+
+                $content .= '
+            <tr>
+                <td><strong>' . esc_html($component) . '</strong></td>
+                <td><span style="color: ' . $status_color . ';"><span class="dashicons dashicons-' . $status_icon . '"></span> ' . $test['status'] . '</span></td>
+                <td>' . esc_html($test['message']) . '</td>
+            </tr>';
+            }
+
+            $content .= '
+        </tbody>
+    </table>
+</div>
+
+<!-- Quick Actions -->
+<div class="b2b-admin-card">
+    <div class="b2b-admin-card-title"><span class="icon dashicons dashicons-admin-links"></span>' . esc_html__('Quick Actions', 'b2b-commerce') . '</div>
+    <div style="display: flex; gap: 16px; flex-wrap: wrap;">
+        <a href="' . admin_url('admin.php?page=b2b-dashboard') . '" class="b2b-admin-btn"><span class="icon dashicons dashicons-chart-area"></span>' . esc_html__('Dashboard', 'b2b-commerce') . '</a>
+        <a href="' . admin_url('admin.php?page=b2b-users') . '" class="b2b-admin-btn"><span class="icon dashicons dashicons-groups"></span>' . esc_html__('Manage Users', 'b2b-commerce') . '</a>
+        <a href="' . admin_url('admin.php?page=b2b-add-user') . '" class="b2b-admin-btn b2b-admin-btn-success"><span class="icon dashicons dashicons-plus"></span>' . esc_html__('Add New User', 'b2b-commerce') . '</a>
+        <a href="' . admin_url('admin.php?page=b2b-pricing') . '" class="b2b-admin-btn"><span class="icon dashicons dashicons-tag"></span>' . esc_html__('B2B Pricing', 'b2b-commerce') . '</a>
+        <a href="' . admin_url('admin.php?page=b2b-settings') . '" class="b2b-admin-btn"><span class="icon dashicons dashicons-admin-generic"></span>' . esc_html__('Settings', 'b2b-commerce') . '</a>
+    </div>
+</div>
+
+<!-- Troubleshooting Guide -->
+<div class="b2b-admin-card">
+    <div class="b2b-admin-card-title"><span class="icon dashicons dashicons-info"></span>' . esc_html__('Troubleshooting Guide', 'b2b-commerce') . '</div>
+    <div style="padding: 20px; background: #f8f9fa; border-radius: 6px;">
+        <h4 style="margin: 0 0 15px 0; color: #23272f;">' . esc_html__('Common Issues & Solutions', 'b2b-commerce') . '</h4>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+            <div>
+                <h5 style="margin: 0 0 10px 0; color: #f44336;">❌ ' . esc_html__('WooCommerce Not Active', 'b2b-commerce') . '</h5>
+                <p style="margin: 0; font-size: 0.9em; color: #666;">' . esc_html__('Solution: Install and activate WooCommerce plugin', 'b2b-commerce') . '</p>
+            </div>
+            <div>
+                <h5 style="margin: 0 0 10px 0; color: #ff9800;">⚠️ ' . esc_html__('Database Table Missing', 'b2b-commerce') . '</h5>
+                <p style="margin: 0; font-size: 0.9em; color: #666;">' . esc_html__('Solution: Deactivate and reactivate the plugin', 'b2b-commerce') . '</p>
+            </div>
+            <div>
+                <h5 style="margin: 0 0 10px 0; color: #2196f3;">ℹ️ ' . esc_html__('User Roles Not Created', 'b2b-commerce') . '</h5>
+                <p style="margin: 0; font-size: 0.9em; color: #666;">' . esc_html__('Solution: Check plugin activation and permissions', 'b2b-commerce') . '</p>
+            </div>
+        </div>
+    </div>
+</div>';
+
+            $this->render_admin_wrapper('b2b-test', $content);
+        }
+
+        // Run comprehensive system tests
+        private function run_system_tests()
+        {
+            $tests = [];
+
+            // Database connectivity test
+            global $wpdb;
+            $db_connected      = $wpdb->check_connection();
+            $tests['database'] = [
+                'status'  => $db_connected ? 'OK' : 'FAILED',
+                'message' => $db_connected ? esc_html__('Connected', 'b2b-commerce') : esc_html__('Connection Failed', 'b2b-commerce'),
+            ];
+
+            // WooCommerce integration test
+            $wc_active            = class_exists('WooCommerce');
+            $tests['woocommerce'] = [
+                'status'  => $wc_active ? 'OK' : 'FAILED',
+                'message' => $wc_active ? esc_html__('Active', 'b2b-commerce') : esc_html__('Not Active', 'b2b-commerce'),
+            ];
+
+            // Email functionality test
+            $email_working  = wp_mail('test@example.com', 'Test', 'Test message') !== false;
+            $tests['email'] = [
+                'status'  => $email_working ? 'OK' : 'FAILED',
+                'message' => $email_working ? esc_html__('Working', 'b2b-commerce') : esc_html__('Not Working', 'b2b-commerce'),
+            ];
+
+            // File permissions test
+            $permissions_ok       = wp_is_writable(WP_CONTENT_DIR);
+            $tests['permissions'] = [
+                'status'  => $permissions_ok ? 'OK' : 'FAILED',
+                'message' => $permissions_ok ? esc_html__('Writable', 'b2b-commerce') : esc_html__('Not Writable', 'b2b-commerce'),
+            ];
+
+            // Plugin tables test
+            $pricing_table   = $wpdb->prefix . 'b2b_pricing_rules';
+            $table_exists    = $wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s", $wpdb->esc_like($pricing_table))) === $pricing_table;
+            $tests['tables'] = [
+                'status'  => $table_exists ? 'OK' : 'FAILED',
+                'message' => $table_exists ? esc_html__('Exists', 'b2b-commerce') : esc_html__('Missing', 'b2b-commerce'),
+            ];
+
+            // User roles test
+            $roles_exist    = true;
+            $required_roles = ['b2b_customer', 'wholesale_customer', 'distributor', 'retailer'];
+            foreach ($required_roles as $role) {
+                if (! get_role($role)) {
+                    $roles_exist = false;
+                    break;
+                }
+            }
+            $tests['user_roles'] = [
+                'status'  => $roles_exist ? 'OK' : 'FAILED',
+                'message' => $roles_exist ? esc_html__('Configured', 'b2b-commerce') : esc_html__('Missing Roles', 'b2b-commerce'),
+            ];
+
+            // Detailed tests
+            $tests['detailed'] = [
+                esc_html__('Plugin Files', 'b2b-commerce')         => [
+                    'status'  => file_exists(B2B_COMMERCE_PATH . 'b2b-commerce.php') ? 'OK' : 'FAILED',
+                    'message' => esc_html__('Main plugin file check', 'b2b-commerce'),
+                ],
+                esc_html__('Admin Panel', 'b2b-commerce')          => [
+                    'status'  => class_exists('B2B\\AdminPanel') ? 'OK' : 'FAILED',
+                    'message' => esc_html__('Admin panel class loaded', 'b2b-commerce'),
+                ],
+                esc_html__('CSS Files', 'b2b-commerce')            => [
+                    'status'  => file_exists(B2B_COMMERCE_PATH . 'assets/css/b2b-admin-standalone-demo.css') ? 'OK' : 'FAILED',
+                    'message' => esc_html__('Admin CSS files present', 'b2b-commerce'),
+                ],
+                esc_html__('JS Files', 'b2b-commerce')             => [
+                    'status'  => file_exists(B2B_COMMERCE_PATH . 'assets/js/b2b-commerce.js') ? 'OK' : 'FAILED',
+                    'message' => esc_html__('Admin JavaScript files present', 'b2b-commerce'),
+                ],
+                esc_html__('Database Permissions', 'b2b-commerce') => [
+                    'status'  => current_user_can('manage_options') ? 'OK' : 'FAILED',
+                    'message' => esc_html__('Admin permissions check', 'b2b-commerce'),
+                ],
+                esc_html__('AJAX Endpoints', 'b2b-commerce')       => [
+                    'status'  => has_action('wp_ajax_b2b_approve_user') ? 'OK' : 'FAILED',
+                    'message' => esc_html__('AJAX handlers registered', 'b2b-commerce'),
+                ],
+            ];
+
+            return $tests;
+        }
+
+        // Import/Export page
+        public function import_export_page()
+        {
+            // Handle import form submission
+            if (isset($_POST['b2b_import']) && isset($_FILES['import_file'])) {
+                // Verify nonce before processing
+                if (!isset($_POST['b2b_import_nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['b2b_import_nonce'])), 'b2b_import_export')) {
+                    wp_die(esc_html__('Security check failed.', 'b2b-commerce'));
+                }
+                $this->handle_import_data();
+            }
+
+            $this->render_admin_wrapper('b2b-import-export', $this->get_import_export_content());
+        }
+
+        private function handle_import_data()
+        {
+            if (!current_user_can('manage_options')) {
+                wp_die(esc_html__('You do not have sufficient permissions to access this page.', 'b2b-commerce'));
+            }
+            
+            if (!isset($_POST['b2b_import_nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['b2b_import_nonce'])), 'b2b_import_export')) {
+                wp_die(esc_html__('Security check failed.', 'b2b-commerce'));
+            }
+
+            if (!isset($_FILES['import_file']) || !isset($_FILES['import_file']['error']) || $_FILES['import_file']['error'] !== UPLOAD_ERR_OK) {
+                wp_die(esc_html__('File upload failed.', 'b2b-commerce'));
+            }
+
+            $import_type = isset($_POST['import_type']) ? sanitize_text_field(wp_unslash($_POST['import_type'])) : '';
+            $file        = isset($_FILES['import_file']['tmp_name']) ? sanitize_file_name($_FILES['import_file']['tmp_name']) : '';
+
+            switch ($import_type) {
+                case 'users':
+                    $this->import_users_from_csv($file);
+                    break;
+                case 'pricing':
+                    $this->import_pricing_from_csv($file);
+                    break;
+                default:
+                    wp_die(esc_html__('Invalid import type.', 'b2b-commerce'));
+            }
+        }
+
+        private function import_users_from_csv($file)
+        {
+            if (!current_user_can('manage_options')) {
+                wp_die(esc_html__('You do not have sufficient permissions to access this page.', 'b2b-commerce'));
+            }
+            
+            // Validate file type and security
+            $allowed_types = ['csv', 'txt'];
+            $file_extension = strtolower(pathinfo($file, PATHINFO_EXTENSION));
+            if (!in_array($file_extension, $allowed_types)) {
+                wp_die(esc_html__('Invalid file type. Only CSV and TXT files are allowed.', 'b2b-commerce'));
+            }
+            
+            // Check file size (max 5MB for user import)
+            if (filesize($file) > 5 * 1024 * 1024) {
+                wp_die(esc_html__('File too large. Maximum size is 5MB.', 'b2b-commerce'));
+            }
+            
+            // Validate MIME type
+            $finfo = finfo_open(FILEINFO_MIME_TYPE);
+            $mime_type = finfo_file($finfo, $file);
+            finfo_close($finfo);
+            $allowed_mimes = ['text/csv', 'text/plain', 'application/csv'];
+            if (!in_array($mime_type, $allowed_mimes)) {
+                wp_die(esc_html__('Invalid file MIME type. Only CSV and TXT files are allowed.', 'b2b-commerce'));
+            }
+            
+            // Use WP_Filesystem for file operations
+            if (! function_exists('WP_Filesystem')) {
+                require_once ABSPATH . 'wp-admin/includes/file.php';
+            }
+            
+            WP_Filesystem();
+            global $wp_filesystem;
+            
+            if (! $wp_filesystem->exists($file)) {
+                wp_die(esc_html__('File does not exist.', 'b2b-commerce'));
+            }
+            
+            $file_content = $wp_filesystem->get_contents($file);
+            if ($file_content === false) {
+                wp_die(esc_html__('Cannot read file.', 'b2b-commerce'));
+            }
+            
+            $lines = explode("\n", $file_content);
+            $headers = str_getcsv(array_shift($lines));
+            $imported = 0;
+            $errors   = [];
+
+            foreach ($lines as $line) {
+                if (empty(trim($line))) continue;
+                $data = str_getcsv($line);
+                $user_data = array_combine($headers, $data);
+
+                try {
+                    $user_id = $this->create_user_from_import($user_data);
+                    if ($user_id) {
+                        $imported++;
+                    }
+                } catch (Exception $e) {
+                    $errors[] = 'Row ' . ($imported + 1) . ': ' . $e->getMessage();
+                }
+            }
+
+            // File operations completed using WP_Filesystem
+
+            $message = "Imported $imported users successfully.";
+            if (! empty($errors)) {
+                $message .= " Errors: " . implode(', ', $errors);
+            }
+
+            wp_redirect(admin_url('admin.php?page=b2b-import-export&imported=' . $imported . '&errors=' . count($errors)));
+            exit;
+        }
+
+        private function import_pricing_from_csv($file)
+        {
+            if (!current_user_can('manage_options')) {
+                wp_die(esc_html__('You do not have sufficient permissions to access this page.', 'b2b-commerce'));
+            }
+            
+            // Validate file type and security
+            $allowed_types = ['csv', 'txt'];
+            $file_extension = strtolower(pathinfo($file, PATHINFO_EXTENSION));
+            if (!in_array($file_extension, $allowed_types)) {
+                wp_die(esc_html__('Invalid file type. Only CSV and TXT files are allowed.', 'b2b-commerce'));
+            }
+            
+            // Check file size (max 5MB for pricing import)
+            if (filesize($file) > 5 * 1024 * 1024) {
+                wp_die(esc_html__('File too large. Maximum size is 5MB.', 'b2b-commerce'));
+            }
+            
+            // Validate MIME type
+            $finfo = finfo_open(FILEINFO_MIME_TYPE);
+            $mime_type = finfo_file($finfo, $file);
+            finfo_close($finfo);
+            $allowed_mimes = ['text/csv', 'text/plain', 'application/csv'];
+            if (!in_array($mime_type, $allowed_mimes)) {
+                wp_die(esc_html__('Invalid file MIME type. Only CSV and TXT files are allowed.', 'b2b-commerce'));
+            }
+            
+            // Use WP_Filesystem for file operations
+            if (! function_exists('WP_Filesystem')) {
+                require_once ABSPATH . 'wp-admin/includes/file.php';
+            }
+            
+            WP_Filesystem();
+            global $wp_filesystem;
+            
+            if (! $wp_filesystem->exists($file)) {
+                wp_die(esc_html__('File does not exist.', 'b2b-commerce'));
+            }
+            
+            $file_content = $wp_filesystem->get_contents($file);
+            if ($file_content === false) {
+                wp_die(esc_html__('Cannot read file.', 'b2b-commerce'));
+            }
+            
+            $lines = explode("\n", $file_content);
+            $headers = str_getcsv(array_shift($lines));
+            $imported = 0;
+            $errors   = [];
+
+            global $wpdb;
+            $table = $wpdb->prefix . 'b2b_pricing_rules';
+
+            foreach ($lines as $line) {
+                if (empty(trim($line))) continue;
+                $data = str_getcsv($line);
+                $pricing_data = array_combine($headers, $data);
+
+                try {
+                    $result = $wpdb->insert(
+                        $table,
+                        [
+                            'role'       => sanitize_text_field($pricing_data['Role'] ?? ''),
+                            'type'       => sanitize_text_field($pricing_data['Type'] ?? ''),
+                            'price'      => floatval($pricing_data['Price'] ?? 0),
+                            'min_qty'    => intval($pricing_data['Min Quantity'] ?? 0),
+                            'max_qty'    => intval($pricing_data['Max Quantity'] ?? 0),
+                            'product_id' => intval($pricing_data['Product ID'] ?? 0),
+                            'user_id'    => 0,
+                        ],
+                        ['%s', '%s', '%f', '%d', '%d', '%d', '%d']
+                    );
+
+                    if ($result) {
+                        $imported++;
+                    }
+                } catch (Exception $e) {
+                    $errors[] = 'Row ' . ($imported + 1) . ': ' . $e->getMessage();
+                }
+            }
+
+            // File operations completed using WP_Filesystem
+
+            $message = "Imported $imported pricing rules successfully.";
+            if (! empty($errors)) {
+                $message .= " Errors: " . implode(', ', $errors);
+            }
+
+            wp_redirect(admin_url('admin.php?page=b2b-import-export&imported=' . $imported . '&errors=' . count($errors)));
+            exit;
+        }
+
+        private function create_user_from_import($user_data)
+        {
+            $username   = sanitize_user($user_data['Username'] ?? '');
+            $email      = sanitize_email($user_data['Email'] ?? '');
+            $first_name = sanitize_text_field($user_data['First Name'] ?? '');
+            $last_name  = sanitize_text_field($user_data['Last Name'] ?? '');
+            $company    = sanitize_text_field($user_data['Company Name'] ?? '');
+            $role       = sanitize_text_field($user_data['Role'] ?? 'b2b_customer');
+
+            if (empty($email)) {
+                throw new Exception(esc_html__('Email is required', 'b2b-commerce'));
+            }
+
+            if (empty($username)) {
+                $username = $email;
+            }
+
+            $user = get_user_by('email', $email);
+            if ($user) {
+                // Update existing user
+                $user_id = $user->ID;
+                wp_update_user([
+                    'ID'         => $user_id,
+                    'first_name' => $first_name,
+                    'last_name'  => $last_name,
+                    'user_login' => $username,
+                ]);
+            } else {
+                // Create new user
+                $user_id = wp_create_user($username, wp_generate_password(), $email);
+                if (is_wp_error($user_id)) {
+                    throw new Exception(esc_html($user_id->get_error_message()));
+                }
+
+                wp_update_user([
+                    'ID'         => $user_id,
+                    'first_name' => $first_name,
+                    'last_name'  => $last_name,
+                ]);
+            }
+
+            // Set role
+            $user_obj = get_userdata($user_id);
+            $user_obj->set_role($role);
+
+            // Set company name
+            if (! empty($company)) {
+                update_user_meta($user_id, 'company_name', $company);
+            }
+
+            // Set approval status
+            update_user_meta($user_id, 'b2b_approval_status', 'approved');
+
+            return $user_id;
+        }
+
+
+        private function get_import_export_content()
+        {
+            ob_start();
+        ?>
+        <div class="b2b-import-export-container">
+            <h2><?php echo esc_html__('Bulk Import/Export', 'b2b-commerce'); ?></h2>
+            <p style="color: #666; margin-bottom: 20px;"><?php echo esc_html__('Export your B2B data to CSV format for backup or external processing.', 'b2b-commerce'); ?></p>
+
+            <div class="b2b-import-export-section">
+                <h3><?php echo esc_html__('Export Data', 'b2b-commerce'); ?></h3>
+                <p style="color: #666; margin-bottom: 15px;"><?php echo esc_html__('Click any button below to export the corresponding data:', 'b2b-commerce'); ?></p>
+                <div class="b2b-export-options">
+                    <button class="button button-primary" onclick="exportB2BData('users')"><?php echo esc_html__('Export Users', 'b2b-commerce'); ?></button>
+                    <span style="margin-left: 10px; color: #666; font-size: 0.9em;"><?php echo esc_html__('Exports all B2B users with their details', 'b2b-commerce'); ?></span><br><br>
+                    <button class="button button-primary" onclick="exportB2BData('pricing')"><?php echo esc_html__('Export Pricing Rules', 'b2b-commerce'); ?></button>
+                    <span style="margin-left: 10px; color: #666; font-size: 0.9em;"><?php echo esc_html__('Exports all B2B pricing rules', 'b2b-commerce'); ?></span><br><br>
+                    <button class="button button-primary" onclick="exportB2BData('orders')"><?php echo esc_html__('Export Orders', 'b2b-commerce'); ?></button>
+                    <span style="margin-left: 10px; color: #666; font-size: 0.9em;"><?php echo esc_html__('Exports all WooCommerce orders (if any exist)', 'b2b-commerce'); ?></span>
+                </div>
+                <p style="margin-top: 15px; padding: 10px; background: #f0f8ff; border-left: 4px solid #2196f3; color: #666;">
+                    <strong><?php echo esc_html__('Note:', 'b2b-commerce'); ?></strong> <?php echo esc_html__('If no data exists for a particular export type, the CSV will contain a message indicating "No data found".', 'b2b-commerce'); ?>
+                </p>
+            </div>
+
+            <div class="b2b-import-export-section">
+                <h3><?php echo esc_html__('Import Data', 'b2b-commerce'); ?></h3>
+                <form method="post" enctype="multipart/form-data">
+                    <?php wp_nonce_field('b2b_import_export', 'b2b_import_nonce'); ?>
+                    <p>
+                        <label><?php echo esc_html__('Select File Type:', 'b2b-commerce'); ?></label>
+                        <select name="import_type">
+                            <option value="users"><?php echo esc_html__('Users', 'b2b-commerce'); ?></option>
+                            <option value="pricing"><?php echo esc_html__('Pricing Rules', 'b2b-commerce'); ?></option>
+                        </select>
+                    </p>
+                    <p>
+                        <label><?php echo esc_html__('CSV File:', 'b2b-commerce'); ?></label>
+                        <input type="file" name="import_file" accept=".csv" required>
+                    </p>
+                    <p>
+                        <input type="submit" name="b2b_import" value="<?php echo esc_attr__('Import Data', 'b2b-commerce'); ?>" class="button button-primary">
+                    </p>
+                </form>
+            </div>
+
+            <div class="b2b-import-export-section">
+                <h3><?php echo esc_html__('Template Downloads', 'b2b-commerce'); ?></h3>
+                <p><?php echo esc_html__('Download CSV templates for importing data:', 'b2b-commerce'); ?></p>
+                <a href="<?php echo esc_url(admin_url('admin-ajax.php?action=b2b_download_template&type=users&nonce=' . wp_create_nonce('b2b_template_nonce'))); ?>" class="button"><?php echo esc_html__('Users Template', 'b2b-commerce'); ?></a>
+                <a href="<?php echo esc_url(admin_url('admin-ajax.php?action=b2b_download_template&type=pricing&nonce=' . wp_create_nonce('b2b_template_nonce'))); ?>" class="button"><?php echo esc_html__('Pricing Template', 'b2b-commerce'); ?></a>
+            </div>
+        </div>
+
+        <?php
+            return ob_get_clean();
+        }
+
+                // Helper function to process email templates
+                private function process_email_template($template_key, $variables = [])
+                {
+                    $templates = get_option('b2b_email_templates', []);
+
+                    $subject_key = $template_key . '_subject';
+                    $message_key = $template_key . '_message';
+
+                    $subject = $templates[$subject_key] ?? '';
+                    $message = $templates[$message_key] ?? '';
+
+                    // Replace variables
+                    foreach ($variables as $key => $value) {
+                        $subject = str_replace('{' . $key . '}', $value, $subject);
+                        $message = str_replace('{' . $key . '}', $value, $message);
+                    }
+
+                    return [
+                        'subject' => $subject,
+                        'message' => $message,
+                    ];
+                }
+
+                // Show admin notifications
+                public function show_admin_notifications()
+                {
+                    $opts = get_option('b2b_general_settings', []);
+                    if (! isset($opts['enable_notifications']) || ! $opts['enable_notifications']) {
+                        return;
+                    }
+
+                    $dismissed_notifications = get_option('b2b_dismissed_notifications', []);
+
+                    // Check for pending approvals
+                    $pending_users = count(get_users([
+                        'role__in'   => ['b2b_customer', 'wholesale_customer', 'distributor', 'retailer'],
+                        'meta_key'   => 'b2b_approval_status',
+                        'meta_value' => 'pending',
+                    ]));
+
+                    if ($pending_users > 0 && ! in_array('pending_approvals', $dismissed_notifications)) {
+                        echo '<div class="notice notice-warning is-dismissible" data-notification="pending_approvals">
+                <p><strong>B2B Commerce:</strong> You have <strong>' . esc_html($pending_users) . '</strong> pending B2B user approval(s).
+                <a href="' . esc_url(admin_url('admin.php?page=b2b-users')) . '">Review now</a></p>
+            </div>';
+                    }
+
+                    // Check for recent orders
+                    if (class_exists('WooCommerce') && function_exists('wc_get_orders')) {
+                        $recent_orders = wc_get_orders([
+                            'limit'        => 5,
+                            'orderby'      => 'date',
+                            'order'        => 'DESC',
+                            'date_created' => '>=' . gmdate('Y-m-d', strtotime('-24 hours')),
+                        ]);
+
+                        if (count($recent_orders) > 0 && ! in_array('recent_orders', $dismissed_notifications)) {
+                            echo '<div class="notice notice-info is-dismissible" data-notification="recent_orders">
+                    <p><strong>B2B Commerce:</strong> You have <strong>' . count($recent_orders) . '</strong> new order(s) in the last 24 hours.
+                    <a href="' . esc_url(admin_url('admin.php?page=b2b-orders')) . '">View orders</a></p>
+                </div>';
+                        }
+                    }
+
+                    // JavaScript for dismissible notifications is now handled in b2b-admin-panel.js
+                }
+
+                // Dismiss notification
+                public function dismiss_notification()
+                {
+                    if (! current_user_can('manage_options')) {
+                        wp_die(esc_html__('You do not have sufficient permissions to access this page.', 'b2b-commerce'));
+                    }
+
+                    if (!isset($_POST['nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['nonce'])), 'b2b_dismiss_notification')) {
+                        wp_die(esc_html__('Security check failed.', 'b2b-commerce'));
+                    }
+
+                    $notification = isset($_POST['notification']) ? sanitize_text_field(wp_unslash($_POST['notification'])) : '';
+                    $dismissed    = get_option('b2b_dismissed_notifications', []);
+                    $dismissed[]  = $notification;
+                    update_option('b2b_dismissed_notifications', array_unique($dismissed));
+
+                    wp_send_json_success('Notification dismissed');
+                }
+
+                // AJAX handler for quote deletion
+                public function handle_delete_quote_ajax()
+                {
+                    try {
+                        if (! current_user_can('manage_options')) {
+                            wp_send_json_error(esc_html__('Unauthorized access.', 'b2b-commerce'));
+                        }
+
+                        // Validate and sanitize input
+                        $index = isset($_POST['quote_index']) ? absint(wp_unslash($_POST['quote_index'])) : -1;
+
+                        if ($index < 0) {
+                            wp_send_json_error(__('Invalid request parameters.', 'b2b-commerce'));
+                        }
+
+                        if (!isset($_POST['nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['nonce'])), 'b2b_delete_quote_ajax')) {
+                            wp_send_json_error(__('Security check failed.', 'b2b-commerce'));
+                        }
+
+                        $quotes = get_option('b2b_quote_requests', []);
+                        if (! isset($quotes[$index])) {
+                            wp_send_json_error(__('Quote not found.', 'b2b-commerce'));
+                        }
+
+                        // Remove the quote from the array
+                        unset($quotes[$index]);
+
+                        // Reindex the array to maintain sequential keys
+                        $quotes = array_values($quotes);
+
+                        $result = update_option('b2b_quote_requests', $quotes);
+
+                        if (! $result) {
+                            wp_send_json_error(__('Failed to delete quote.', 'b2b-commerce'));
+                        }
+
+
+                        wp_send_json_success([
+                            'message' => __('Quote has been deleted successfully.', 'b2b-commerce'),
+                        ]);
+
+                    } catch (Exception $e) {
+                        // Error logging removed for production
+                        wp_send_json_error(__('An error occurred while deleting the quote.', 'b2b-commerce'));
+                    }
+                }
+
+                // Send email notification for quote status changes
+                private function send_quote_status_email($quote, $status)
+                {
+                    if (empty($quote['user_email'])) {
+                        return false;
+                    }
+
+                    $product      = wc_get_product($quote['product_id']);
+                    $product_name = $product ? $product->get_name() : __('Product', 'b2b-commerce');
+
+                    // translators: %1$s is the product name, %2$s is the quote status (approved, rejected, etc.)
+                    $subject = sprintf(__('Your quote request for %1$s has been %2$s', 'b2b-commerce'), $product_name, $status);
+
+                    // translators: %1$s is product name, %2$d is quantity, %3$s is status, %4$s is product name again, %5$d is quantity again, %6$s is customer message, %7$s is status capitalized, %8$s is additional message, %9$s is site name
+                    $message = sprintf(
+                        // translators: %1$s is product name, %2$d is quantity, %3$s is status, %4$s is product name again, %5$d is quantity again, %6$s is customer message, %7$s is status capitalized, %8$s is additional message, %9$s is site name
+                        __('Dear Customer,
+
+Your quote request for %1$s (Quantity: %2$d) has been %3$s.
+
+Quote Details:
+- Product: %4$s
+- Quantity: %5$d
+- Your Message: %6$s
+- Status: %7$s
+
+%8$s
+
+Best regards,
+%9$s', 'b2b-commerce'),
+                        $product_name,
+                        $quote['quantity'],
+                        $status,
+                        $product_name,
+                        $quote['quantity'],
+                        $quote['message'] ?? '',
+                        ucfirst($status),
+                        $status === 'approved' ? __('We will contact you shortly with pricing information.', 'b2b-commerce') : __('We are unable to fulfill this request at this time.', 'b2b-commerce'),
+                        get_bloginfo('name')
+                    );
+
+                    $headers = ['Content-Type: text/plain; charset=UTF-8'];
+
+                    return wp_mail($quote['user_email'], $subject, $message, $headers);
+                }
+        
+
+    }

@@ -1,0 +1,3363 @@
+#, fuzzy
+msgid ""
+msgstr ""
+"Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
+"Project-Id-Version: B2B Commerce\n"
+"POT-Creation-Date: 2025-09-29 12:23+0600\n"
+"PO-Revision-Date: 2025-09-29 12:23+0600\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: Poedit 2.2\n"
+"X-Poedit-Basepath: ..\n"
+"X-Poedit-Flags-xgettext: --add-comments=translators:\n"
+"X-Poedit-WPHeader: b2b-commerce.php\n"
+"X-Poedit-SourceCharset: UTF-8\n"
+"X-Poedit-KeywordsList: __;_e;_n:1,2;_x:1,2c;_ex:1,2c;_nx:4c,1,2;esc_attr__;"
+"esc_attr_e;esc_attr_x:1,2c;esc_html__;esc_html_e;esc_html_x:1,2c;_n_noop:1,2;"
+"_nx_noop:3c,1,2;__ngettext_noop:1,2\n"
+"X-Poedit-SearchPath-0: .\n"
+"X-Poedit-SearchPathExcluded-0: *.js\n"
+
+#: b2b-commerce.php:60
+msgid "Your B2B account is pending approval. Please wait for admin approval."
+msgstr ""
+
+#: b2b-commerce.php:82 b2b-commerce.php:97 includes/Init.php:42
+#: includes/PricingManager.php:145
+msgid "B2B Commerce:"
+msgstr ""
+
+#: b2b-commerce.php:82
+msgid "WooCommerce is required for this plugin to work."
+msgstr ""
+
+#: b2b-commerce.php:97
+msgid "Required classes not found. Please reinstall the plugin."
+msgstr ""
+
+#: b2b-commerce.php:155 b2b-commerce.php:247
+msgid "B2B Registration"
+msgstr ""
+
+#: b2b-commerce.php:174
+msgid "B2B Dashboard"
+msgstr ""
+
+#: b2b-commerce.php:193 includes/Frontend.php:142
+msgid "Account Settings"
+msgstr ""
+
+#: b2b-commerce.php:275 b2b-commerce.php:328 b2b-commerce.php:382
+#: b2b-commerce.php:428 b2b-commerce.php:508 includes/Reporting.php:19
+#: includes/Reporting.php:42 includes/Reporting.php:65
+#: includes/Reporting.php:89
+msgid "Unauthorized access"
+msgstr ""
+
+#: b2b-commerce.php:280 b2b-commerce.php:333 b2b-commerce.php:387
+msgid "Missing required parameters"
+msgstr ""
+
+#: b2b-commerce.php:289 b2b-commerce.php:342 b2b-commerce.php:397
+#: b2b-commerce.php:444 b2b-commerce.php:514 b2b-commerce.php:550
+#: b2b-commerce.php:1051 includes/AdvancedFeatures.php:505
+#: includes/AdvancedFeatures.php:519 includes/ProductManager.php:470
+#: includes/Reporting.php:24 includes/Reporting.php:47
+#: includes/Reporting.php:70 includes/Reporting.php:94
+msgid "Security check failed"
+msgstr ""
+
+#: b2b-commerce.php:295 b2b-commerce.php:348 b2b-commerce.php:409
+#: includes/AdminPanel.php:1775 includes/AdminPanel.php:2114
+#: includes/AdvancedFeatures.php:664
+msgid "User not found"
+msgstr ""
+
+#: b2b-commerce.php:305 includes/UserManager.php:343
+msgid "Your B2B Account Approved"
+msgstr ""
+
+#: b2b-commerce.php:306
+msgid ""
+"Congratulations! Your B2B account has been approved. You can now log in and "
+"access wholesale pricing."
+msgstr ""
+
+#: b2b-commerce.php:318
+msgid "User approved successfully"
+msgstr ""
+
+#: b2b-commerce.php:321 b2b-commerce.php:374 b2b-commerce.php:421
+#: b2b-commerce.php:501 b2b-commerce.php:537
+msgid "Error: "
+msgstr ""
+
+#: b2b-commerce.php:358
+msgid "B2B Account Application Status"
+msgstr ""
+
+#: b2b-commerce.php:359
+msgid ""
+"We regret to inform you that your B2B account application has been rejected. "
+"Please contact us for more information."
+msgstr ""
+
+#: b2b-commerce.php:371
+msgid "User rejected successfully"
+msgstr ""
+
+#: b2b-commerce.php:403
+msgid "Cannot delete your own account"
+msgstr ""
+
+#: b2b-commerce.php:415
+msgid "User deleted successfully"
+msgstr ""
+
+#: b2b-commerce.php:417
+msgid "Failed to delete user"
+msgstr ""
+
+#. translators: %s is the field name that is missing
+#: b2b-commerce.php:453
+#, php-format
+msgid "Missing required field: %s"
+msgstr ""
+
+#: b2b-commerce.php:468
+msgid "Failed to create database table"
+msgstr ""
+
+#: b2b-commerce.php:472
+msgid "PricingManager class not found"
+msgstr ""
+
+#. translators: %s is the database error message
+#: b2b-commerce.php:495 b2b-commerce.php:531
+#, php-format
+msgid "Database error: %s"
+msgstr ""
+
+#: b2b-commerce.php:497
+msgid "Pricing rule saved successfully"
+msgstr ""
+
+#: b2b-commerce.php:519
+msgid "Missing rule ID"
+msgstr ""
+
+#: b2b-commerce.php:533
+msgid "Pricing rule deleted successfully"
+msgstr ""
+
+#: b2b-commerce.php:543 b2b-commerce.php:658 includes/AdminPanel.php:2040
+#: includes/AdminPanel.php:2076 includes/AdminPanel.php:2103
+#: includes/AdminPanel.php:2656 includes/AdminPanel.php:2685
+#: includes/AdminPanel.php:2760 includes/AdminPanel.php:3088
+#: includes/PricingManager.php:994 includes/PricingManager.php:1029
+#: includes/UserManager.php:327 includes/UserManager.php:352
+msgid "You do not have sufficient permissions to access this page."
+msgstr ""
+
+#: b2b-commerce.php:556
+msgid "User,Email,Role,Company,Approval Status"
+msgstr ""
+
+#: b2b-commerce.php:559
+msgid "No B2B users found"
+msgstr ""
+
+#: b2b-commerce.php:578
+msgid "Customer Type,Pricing Type,Value,Min Quantity"
+msgstr ""
+
+#: b2b-commerce.php:581
+msgid "No pricing rules found"
+msgstr ""
+
+#: b2b-commerce.php:597
+msgid "WooCommerce is required for order export"
+msgstr ""
+
+#: b2b-commerce.php:602
+msgid "Order ID,Date,Status,Customer,Total,Payment Method"
+msgstr ""
+
+#: b2b-commerce.php:605 includes/AdminPanel.php:552
+msgid "No orders found"
+msgstr ""
+
+#: b2b-commerce.php:649
+msgid "Invalid export type"
+msgstr ""
+
+#: b2b-commerce.php:665 b2b-commerce.php:750 includes/AdminPanel.php:1356
+#: includes/AdminPanel.php:1940 includes/AdminPanel.php:1951
+#: includes/AdminPanel.php:1993 includes/AdminPanel.php:2645
+#: includes/AdminPanel.php:2660 includes/AdminPanel.php:3092
+#: includes/AdminPanel.php:3119 includes/Frontend.php:272
+#: includes/ProductManager.php:628 includes/ProductManager.php:636
+#: includes/ProductManager.php:671 includes/ProductManager.php:841
+#: includes/UserManager.php:148 includes/UserManager.php:184
+#: includes/UserManager.php:334 includes/UserManager.php:359
+#: includes/UserManager.php:434 includes/UserManager.php:441
+#: includes/UserManager.php:592 includes/UserManager.php:670
+#: includes/UserManager.php:689 includes/UserManager.php:727
+#: includes/UserManager.php:886 includes/UserManager.php:908
+#: includes/UserManager.php:979
+msgid "Security check failed."
+msgstr ""
+
+#: b2b-commerce.php:670
+msgid ""
+"Username,Email,First Name,Last Name,Company Name,Business Type,Phone,Role,"
+"Approval Status"
+msgstr ""
+
+#: b2b-commerce.php:675
+msgid "Role,Type,Price,Min Quantity,Max Quantity,Product ID"
+msgstr ""
+
+#: b2b-commerce.php:681
+msgid "Invalid template type."
+msgstr ""
+
+#: b2b-commerce.php:693 b2b-commerce.php:808 includes/Frontend.php:541
+msgid "You are already logged in. Please logout to register a new account."
+msgstr ""
+
+#: b2b-commerce.php:699 b2b-commerce.php:711 b2b-commerce.php:724
+#: b2b-commerce.php:736
+msgid "Invalid nonce"
+msgstr ""
+
+#: b2b-commerce.php:814 includes/Frontend.php:546 includes/UserManager.php:38
+#: includes/UserManager.php:48
+msgid "Security check failed. Please try again."
+msgstr ""
+
+#: b2b-commerce.php:835 includes/Frontend.php:576
+msgid "Username is required."
+msgstr ""
+
+#: b2b-commerce.php:836 includes/Frontend.php:580
+msgid "Email is required."
+msgstr ""
+
+#: b2b-commerce.php:837 includes/Frontend.php:584
+msgid "Password is required."
+msgstr ""
+
+#: b2b-commerce.php:838 includes/Frontend.php:588
+msgid "Password confirmation is required."
+msgstr ""
+
+#: b2b-commerce.php:839 includes/Frontend.php:592
+msgid "First name is required."
+msgstr ""
+
+#: b2b-commerce.php:840 includes/Frontend.php:596
+msgid "Last name is required."
+msgstr ""
+
+#: b2b-commerce.php:841 includes/Frontend.php:602
+msgid "Business type is required."
+msgstr ""
+
+#: b2b-commerce.php:842 includes/Frontend.php:606
+msgid "Account type is required."
+msgstr ""
+
+#: b2b-commerce.php:845 includes/Frontend.php:613
+msgid "Please enter a valid email address."
+msgstr ""
+
+#. translators: %d is the minimum password length
+#: b2b-commerce.php:861 includes/Frontend.php:629
+#, php-format
+msgid "Password must be at least %d characters long."
+msgstr ""
+
+#: b2b-commerce.php:866 includes/Frontend.php:634
+msgid "Passwords do not match."
+msgstr ""
+
+#: b2b-commerce.php:870 includes/Frontend.php:639
+msgid "Username contains invalid characters."
+msgstr ""
+
+#: b2b-commerce.php:874 includes/Frontend.php:644
+msgid "Username already exists. Please choose a different username."
+msgstr ""
+
+#: b2b-commerce.php:878 includes/Frontend.php:648
+msgid "Email already exists. Please use a different email address."
+msgstr ""
+
+#: b2b-commerce.php:886 includes/Frontend.php:654
+msgid "Invalid account type selected."
+msgstr ""
+
+#: b2b-commerce.php:896
+msgid "User already exists. Please use different username/email."
+msgstr ""
+
+#: b2b-commerce.php:909
+msgid "User already exists in database. Please use different username/email."
+msgstr ""
+
+#: b2b-commerce.php:929
+msgid "Recent registration detected. Please wait before trying again."
+msgstr ""
+
+#: b2b-commerce.php:937
+msgid "Registration already in progress. Please wait."
+msgstr ""
+
+#: b2b-commerce.php:956
+msgid "User already exists. Registration cancelled."
+msgstr ""
+
+#: b2b-commerce.php:963 b2b-commerce.php:1038
+msgid "Registration failed: "
+msgstr ""
+
+#: b2b-commerce.php:970 includes/Frontend.php:677
+msgid "Failed to create user account."
+msgstr ""
+
+#: b2b-commerce.php:985
+msgid "Failed to update user profile: "
+msgstr ""
+
+#: b2b-commerce.php:1023 includes/Frontend.php:703
+msgid ""
+"Registration successful! Your account is pending approval. You will receive "
+"an email once your account is approved."
+msgstr ""
+
+#: b2b-commerce.php:1045
+msgid "Unauthorized"
+msgstr ""
+
+#: b2b-commerce.php:1065
+msgid "Demo Wholesale Co."
+msgstr ""
+
+#: b2b-commerce.php:1075
+msgid "Demo Distributor Inc."
+msgstr ""
+
+#: b2b-commerce.php:1085
+msgid "Demo Retail Store"
+msgstr ""
+
+#. translators: %1$d is the number of users created, %2$d is the number of pricing rules created
+#: b2b-commerce.php:1154
+#, php-format
+msgid ""
+"Demo data imported successfully! Created %1$d users and %2$d pricing rules."
+msgstr ""
+
+#. translators: %s is the error message
+#: b2b-commerce.php:1158
+#, php-format
+msgid "Error importing demo data: %s"
+msgstr ""
+
+#: b2b-commerce.php:1235
+msgid "Are you sure you want to approve this user?"
+msgstr ""
+
+#: b2b-commerce.php:1236
+msgid "Are you sure you want to reject this user?"
+msgstr ""
+
+#: b2b-commerce.php:1237
+msgid "Are you sure you want to delete this pricing rule?"
+msgstr ""
+
+#: b2b-commerce.php:1238
+msgid "Apply"
+msgstr ""
+
+#: b2b-commerce.php:1239
+msgid "Search:"
+msgstr ""
+
+#: b2b-commerce.php:1240
+msgid "Show _MENU_ entries"
+msgstr ""
+
+#: b2b-commerce.php:1241
+msgid "Showing _START_ to _END_ of _TOTAL_ entries"
+msgstr ""
+
+#: b2b-commerce.php:1242
+msgid "Showing 0 to 0 of 0 entries"
+msgstr ""
+
+#: b2b-commerce.php:1243
+msgid "(filtered from _MAX_ total entries)"
+msgstr ""
+
+#: b2b-commerce.php:1244
+msgid "Unknown error"
+msgstr ""
+
+#: b2b-commerce.php:1245
+msgid "Request failed"
+msgstr ""
+
+#: b2b-commerce.php:1246
+msgid "Error"
+msgstr ""
+
+#: b2b-commerce.php:1247
+msgid "An error occurred. Please try again."
+msgstr ""
+
+#: b2b-commerce.php:1278
+msgid "B2B Commerce - Pages Created Successfully!"
+msgstr ""
+
+#: b2b-commerce.php:1279
+msgid "The following B2B pages have been automatically created:"
+msgstr ""
+
+#: b2b-commerce.php:1283
+msgid "B2B Registration:"
+msgstr ""
+
+#: b2b-commerce.php:1283 b2b-commerce.php:1287 b2b-commerce.php:1291
+msgid "Edit Page"
+msgstr ""
+
+#: b2b-commerce.php:1283 b2b-commerce.php:1287 b2b-commerce.php:1291
+msgid "View Page"
+msgstr ""
+
+#: b2b-commerce.php:1287
+msgid "B2B Dashboard:"
+msgstr ""
+
+#: b2b-commerce.php:1291
+msgid "Account Settings:"
+msgstr ""
+
+#: b2b-commerce.php:1295
+msgid "Next Steps:"
+msgstr ""
+
+#: b2b-commerce.php:1297
+msgid ""
+"\"B2B Registration\" has been automatically added to your main navigation "
+"menu"
+msgstr ""
+
+#: b2b-commerce.php:1298
+msgid "Add \"B2B Dashboard\" to your user menu (after login)"
+msgstr ""
+
+#. translators: %s is the link to B2B Commerce Settings
+#: b2b-commerce.php:1300
+msgid "Configure B2B settings"
+msgstr ""
+
+#: b2b-commerce.php:1301
+msgid ""
+"Upgrade to B2B Commerce for advanced features like quotes, product "
+"inquiries, and bulk calculator"
+msgstr ""
+
+#: b2b-commerce.php:1303
+msgid ""
+"All pages are ready to use with the appropriate shortcodes already added!"
+msgstr ""
+
+#. Plugin Name of the plugin/theme
+#: includes/AdminPanel.php:27 includes/AdminPanel.php:28
+#: includes/AdminPanel.php:174
+msgid "B2B Commerce"
+msgstr ""
+
+#: includes/AdminPanel.php:41 includes/AdminPanel.php:42
+#: includes/AdminPanel.php:204 includes/AdminPanel.php:595
+msgid "User Management"
+msgstr ""
+
+#: includes/AdminPanel.php:50 includes/AdminPanel.php:51
+#: includes/AdminPanel.php:205
+msgid "Add B2B User"
+msgstr ""
+
+#: includes/AdminPanel.php:59 includes/AdminPanel.php:60
+#: includes/AdminPanel.php:206 includes/AdminPanel.php:420
+#: includes/AdminPanel.php:2264 includes/AdminPanel.php:2992
+msgid "Pricing Rules"
+msgstr ""
+
+#: includes/AdminPanel.php:68 includes/AdminPanel.php:69
+#: includes/AdminPanel.php:207 includes/AdminPanel.php:993
+msgid "Order Management"
+msgstr ""
+
+#: includes/AdminPanel.php:78 includes/AdminPanel.php:79
+#: includes/AdminPanel.php:208
+msgid "Quotes (Pro)"
+msgstr ""
+
+#: includes/AdminPanel.php:88 includes/AdminPanel.php:89
+#: includes/AdminPanel.php:209
+msgid "Product Inquiries (Pro)"
+msgstr ""
+
+#: includes/AdminPanel.php:98 includes/AdminPanel.php:99
+#: includes/AdminPanel.php:210 includes/AdminPanel.php:707
+msgid "Catalog Mode"
+msgstr ""
+
+#: includes/AdminPanel.php:108 includes/AdminPanel.php:109
+#: includes/AdminPanel.php:211 includes/AdminPanel.php:769
+msgid "Checkout Controls"
+msgstr ""
+
+#: includes/AdminPanel.php:118 includes/AdminPanel.php:119
+#: includes/AdminPanel.php:212 includes/AdminPanel.php:1527
+#: includes/UserManager.php:947
+msgid "Email Templates"
+msgstr ""
+
+#: includes/AdminPanel.php:127 includes/AdminPanel.php:128
+#: includes/AdminPanel.php:213
+msgid "Analytics"
+msgstr ""
+
+#: includes/AdminPanel.php:136 includes/AdminPanel.php:137
+#: includes/AdminPanel.php:2924
+msgid "Registration Settings"
+msgstr ""
+
+#: includes/AdminPanel.php:145 includes/AdminPanel.php:146
+#: includes/AdminPanel.php:214
+msgid "Import/Export"
+msgstr ""
+
+#: includes/AdminPanel.php:155 includes/AdminPanel.php:156
+#: includes/AdminPanel.php:215 includes/AdminPanel.php:2424
+msgid "System Test"
+msgstr ""
+
+#: includes/AdminPanel.php:175
+msgid "Premium B2B & Wholesale Solution"
+msgstr ""
+
+#: includes/AdminPanel.php:203 includes/AdminPanel.php:2518
+#: includes/Reporting.php:127
+msgid "Dashboard"
+msgstr ""
+
+#: includes/AdminPanel.php:334
+msgid "B2B Commerce Dashboard"
+msgstr ""
+
+#: includes/AdminPanel.php:335
+msgid ""
+"Welcome to B2B Commerce. Monitor your business performance and manage your "
+"B2B operations."
+msgstr ""
+
+#: includes/AdminPanel.php:343 includes/AdminPanel.php:2239
+#: includes/AdminPanel.php:2298
+msgid "Total B2B Users"
+msgstr ""
+
+#: includes/AdminPanel.php:345
+msgid "Active B2B customers"
+msgstr ""
+
+#: includes/AdminPanel.php:354 includes/AdminPanel.php:2249
+#: includes/AdminPanel.php:2306
+msgid "Pending Approvals"
+msgstr ""
+
+#: includes/AdminPanel.php:356
+msgid "Awaiting approval"
+msgstr ""
+
+#: includes/AdminPanel.php:365 includes/AdminPanel.php:2259
+#: includes/AdminPanel.php:2273 includes/Reporting.php:166
+msgid "Total Revenue"
+msgstr ""
+
+#: includes/AdminPanel.php:367
+msgid "All time revenue"
+msgstr ""
+
+#: includes/AdminPanel.php:376 includes/AdminPanel.php:2254
+#: includes/Reporting.php:171
+msgid "Total Orders"
+msgstr ""
+
+#: includes/AdminPanel.php:378
+msgid "Completed orders"
+msgstr ""
+
+#: includes/AdminPanel.php:390 includes/AdminPanel.php:2244
+#: includes/AdminPanel.php:2302
+msgid "Approved Users"
+msgstr ""
+
+#: includes/AdminPanel.php:400
+msgid "Rejected Users"
+msgstr ""
+
+#: includes/AdminPanel.php:410 includes/AdminPanel.php:2278
+msgid "Monthly Revenue"
+msgstr ""
+
+#: includes/AdminPanel.php:430
+msgid "Pending Quotes"
+msgstr ""
+
+#: includes/AdminPanel.php:440
+msgid "Pending Inquiries"
+msgstr ""
+
+#: includes/AdminPanel.php:450
+msgid "User Role Breakdown"
+msgstr ""
+
+#: includes/AdminPanel.php:453
+msgid "B2B Customers"
+msgstr ""
+
+#: includes/AdminPanel.php:457 includes/AdminPanel.php:612
+#: includes/AdminPanel.php:783 includes/AdminPanel.php:818
+#: includes/Frontend.php:477
+msgid "Wholesale"
+msgstr ""
+
+#: includes/AdminPanel.php:461
+msgid "Distributors"
+msgstr ""
+
+#: includes/AdminPanel.php:465
+msgid "Retailers"
+msgstr ""
+
+#: includes/AdminPanel.php:475 includes/AdminPanel.php:548
+#: includes/AdminPanel.php:997 includes/AdminPanel.php:2317
+#: includes/Frontend.php:164
+msgid "Recent Orders"
+msgstr ""
+
+#: includes/AdminPanel.php:534 includes/AdminPanel.php:1068
+msgid "View"
+msgstr ""
+
+#: includes/AdminPanel.php:542 includes/AdminPanel.php:1077
+msgid "View All Orders"
+msgstr ""
+
+#: includes/AdminPanel.php:553
+msgid "Orders will appear here once customers start placing orders"
+msgstr ""
+
+#: includes/AdminPanel.php:587
+msgid "User approved successfully!"
+msgstr ""
+
+#: includes/AdminPanel.php:590
+msgid "User rejected successfully!"
+msgstr ""
+
+#: includes/AdminPanel.php:596
+msgid "Manage B2B users, approve applications, and control user access."
+msgstr ""
+
+#: includes/AdminPanel.php:604
+msgid "Filter Users"
+msgstr ""
+
+#: includes/AdminPanel.php:608 includes/AdminPanel.php:647
+#: includes/AdminPanel.php:788 includes/AdminPanel.php:823
+#: includes/UserManager.php:307
+msgid "Role"
+msgstr ""
+
+#: includes/AdminPanel.php:610
+msgid "All Roles"
+msgstr ""
+
+#: includes/AdminPanel.php:611 includes/AdminPanel.php:783
+#: includes/AdminPanel.php:818 includes/AdminPanel.php:949
+#: includes/AdminPanel.php:1142 includes/AdminPanel.php:1215
+#: includes/Frontend.php:69 includes/Frontend.php:495
+#: includes/UserManager.php:69 includes/UserManager.php:236
+msgid "B2B Customer"
+msgstr ""
+
+#: includes/AdminPanel.php:613 includes/AdminPanel.php:783
+#: includes/AdminPanel.php:818 includes/AdminPanel.php:951
+#: includes/AdminPanel.php:1144 includes/AdminPanel.php:1217
+#: includes/Frontend.php:65 includes/Frontend.php:479 includes/Frontend.php:497
+#: includes/UserManager.php:79 includes/UserManager.php:238
+msgid "Distributor"
+msgstr ""
+
+#: includes/AdminPanel.php:614 includes/AdminPanel.php:783
+#: includes/AdminPanel.php:818 includes/AdminPanel.php:952
+#: includes/AdminPanel.php:1145 includes/AdminPanel.php:1218
+#: includes/Frontend.php:67 includes/Frontend.php:498
+#: includes/UserManager.php:84 includes/UserManager.php:239
+msgid "Retailer"
+msgstr ""
+
+#: includes/AdminPanel.php:618 includes/AdminPanel.php:649
+msgid "Approval Status"
+msgstr ""
+
+#: includes/AdminPanel.php:620
+msgid "All Status"
+msgstr ""
+
+#: includes/AdminPanel.php:621
+msgid "Pending"
+msgstr ""
+
+#: includes/AdminPanel.php:622
+msgid "Approved"
+msgstr ""
+
+#: includes/AdminPanel.php:623
+msgid "Rejected"
+msgstr ""
+
+#: includes/AdminPanel.php:627
+msgid "Filter"
+msgstr ""
+
+#: includes/AdminPanel.php:632
+msgid "B2B Users"
+msgstr ""
+
+#: includes/AdminPanel.php:637 includes/AdminPanel.php:912
+msgid "Add New B2B User"
+msgstr ""
+
+#: includes/AdminPanel.php:645 includes/AdminPanel.php:1818
+#: includes/AdvancedFeatures.php:656 includes/UserManager.php:307
+msgid "User"
+msgstr ""
+
+#: includes/AdminPanel.php:646 includes/AdminPanel.php:936
+#: includes/AdminPanel.php:1852 includes/AdminPanel.php:2454
+#: includes/Frontend.php:427
+msgid "Email"
+msgstr ""
+
+#: includes/AdminPanel.php:648 includes/UserManager.php:307
+msgid "Company"
+msgstr ""
+
+#: includes/AdminPanel.php:650 includes/AdminPanel.php:1283
+#: includes/AdminPanel.php:1818 includes/AdminPanel.php:1852
+#: includes/Frontend.php:220 includes/UserManager.php:307
+#: includes/UserManager.php:649 includes/UserManager.php:955
+msgid "Actions"
+msgstr ""
+
+#: includes/AdminPanel.php:665 includes/AdminPanel.php:1306
+#: includes/UserManager.php:660 includes/UserManager.php:965
+msgid "Edit"
+msgstr ""
+
+#: includes/AdminPanel.php:670 includes/AdminPanel.php:1828
+#: includes/UserManager.php:316
+msgid "Approve"
+msgstr ""
+
+#: includes/AdminPanel.php:671 includes/UserManager.php:317
+msgid "Reject"
+msgstr ""
+
+#: includes/AdminPanel.php:676 includes/AdminPanel.php:1307
+#: includes/AdminPanel.php:1828 includes/AdminPanel.php:1876
+#: includes/AdminPanel.php:1921 includes/UserManager.php:661
+msgid "Delete"
+msgstr ""
+
+#: includes/AdminPanel.php:705
+msgid "Catalog mode saved."
+msgstr ""
+
+#: includes/AdminPanel.php:707
+msgid "Control price visibility and purchasing."
+msgstr ""
+
+#: includes/AdminPanel.php:712
+msgid "Hide prices for guests"
+msgstr ""
+
+#: includes/AdminPanel.php:712
+msgid "Guests will see \"Login to see prices\" instead of price."
+msgstr ""
+
+#: includes/AdminPanel.php:718
+msgid "Disable add to cart for guests"
+msgstr ""
+
+#: includes/AdminPanel.php:718
+msgid "Prevents guests from purchasing until they log in."
+msgstr ""
+
+#: includes/AdminPanel.php:722 includes/AdminPanel.php:859
+msgid "Save"
+msgstr ""
+
+#: includes/AdminPanel.php:767
+msgid "Checkout controls saved."
+msgstr ""
+
+#: includes/AdminPanel.php:769
+msgid "Restrict checkout methods per role."
+msgstr ""
+
+#: includes/AdminPanel.php:784
+msgid "Payment Gateways"
+msgstr ""
+
+#: includes/AdminPanel.php:786
+msgid "No gateways found. Enable them in"
+msgstr ""
+
+#: includes/AdminPanel.php:786
+msgid "WooCommerce → Payments"
+msgstr ""
+
+#: includes/AdminPanel.php:819
+msgid "Shipping Methods"
+msgstr ""
+
+#: includes/AdminPanel.php:821
+msgid "No shipping methods found. Configure them in"
+msgstr ""
+
+#: includes/AdminPanel.php:821
+msgid "WooCommerce → Shipping"
+msgstr ""
+
+#: includes/AdminPanel.php:841
+msgid "Minimum Quantity Settings"
+msgstr ""
+
+#: includes/AdminPanel.php:842
+msgid "Control how minimum quantity requirements are enforced during checkout."
+msgstr ""
+
+#: includes/AdminPanel.php:845
+msgid "Enforce Minimum Quantity"
+msgstr ""
+
+#: includes/AdminPanel.php:845
+msgid ""
+"When enabled, customers must meet minimum quantity requirements to checkout."
+msgstr ""
+
+#: includes/AdminPanel.php:850
+msgid "Behavior when minimum not met"
+msgstr ""
+
+#: includes/AdminPanel.php:850
+msgid "Choose how to handle customers who don't meet minimum quantities."
+msgstr ""
+
+#: includes/AdminPanel.php:852
+msgid "Block checkout (Error)"
+msgstr ""
+
+#: includes/AdminPanel.php:853
+msgid "Allow with warning"
+msgstr ""
+
+#: includes/AdminPanel.php:854
+msgid "Ignore completely"
+msgstr ""
+
+#: includes/AdminPanel.php:860
+msgid "Open WooCommerce Payments"
+msgstr ""
+
+#: includes/AdminPanel.php:881
+msgid "All fields are required!"
+msgstr ""
+
+#: includes/AdminPanel.php:883
+msgid "Please enter a valid email address!"
+msgstr ""
+
+#: includes/AdminPanel.php:885
+msgid "Username already exists!"
+msgstr ""
+
+#: includes/AdminPanel.php:887
+msgid "Email already exists!"
+msgstr ""
+
+#: includes/AdminPanel.php:905
+msgid "B2B user created successfully!"
+msgstr ""
+
+#: includes/AdminPanel.php:913
+msgid "Create a new B2B user account with specific role and permissions."
+msgstr ""
+
+#: includes/AdminPanel.php:926 includes/AdminPanel.php:961
+msgid "Create B2B User"
+msgstr ""
+
+#: includes/AdminPanel.php:931 includes/Frontend.php:423
+msgid "Username"
+msgstr ""
+
+#: includes/AdminPanel.php:941 includes/Frontend.php:434
+msgid "Password"
+msgstr ""
+
+#: includes/AdminPanel.php:946
+msgid "B2B Role"
+msgstr ""
+
+#: includes/AdminPanel.php:948
+msgid "Select Role"
+msgstr ""
+
+#: includes/AdminPanel.php:950 includes/AdminPanel.php:1143
+#: includes/AdminPanel.php:1216 includes/Frontend.php:63
+#: includes/Frontend.php:496 includes/UserManager.php:74
+#: includes/UserManager.php:237
+msgid "Wholesale Customer"
+msgstr ""
+
+#: includes/AdminPanel.php:957 includes/Frontend.php:316
+#: includes/Frontend.php:469 includes/UserManager.php:219
+msgid "Company Name"
+msgstr ""
+
+#: includes/AdminPanel.php:994
+msgid "Monitor and manage B2B orders, track status, and view order details."
+msgstr ""
+
+#: includes/AdminPanel.php:1122
+msgid "Pricing rule updated successfully!"
+msgstr ""
+
+#: includes/AdminPanel.php:1127
+msgid "B2B Pricing Management"
+msgstr ""
+
+#: includes/AdminPanel.php:1128
+msgid "Set up wholesale pricing for different customer types."
+msgstr ""
+
+#: includes/AdminPanel.php:1133
+msgid "Add Pricing Rule"
+msgstr ""
+
+#: includes/AdminPanel.php:1139 includes/AdminPanel.php:1212
+#: includes/AdminPanel.php:1279
+msgid "Customer Type"
+msgstr ""
+
+#: includes/AdminPanel.php:1141 includes/AdminPanel.php:1214
+msgid "Choose customer type"
+msgstr ""
+
+#: includes/AdminPanel.php:1150 includes/AdminPanel.php:1280
+msgid "Pricing Type"
+msgstr ""
+
+#: includes/AdminPanel.php:1152 includes/AdminPanel.php:1225
+msgid "Percentage Discount"
+msgstr ""
+
+#: includes/AdminPanel.php:1153 includes/AdminPanel.php:1226
+#: includes/AdvancedFeatures.php:763 includes/AdvancedFeatures.php:936
+msgid "Fixed Price"
+msgstr ""
+
+#: includes/AdminPanel.php:1160
+msgid "Product (Optional)"
+msgstr ""
+
+#: includes/AdminPanel.php:1162 includes/AdminPanel.php:1235
+msgid "All Products (Global Rule)"
+msgstr ""
+
+#: includes/AdminPanel.php:1176
+msgid ""
+"Leave as \"All Products\" for global pricing, or select specific product"
+msgstr ""
+
+#: includes/AdminPanel.php:1180 includes/AdminPanel.php:1246
+#: includes/AdminPanel.php:1282
+msgid "Min Quantity"
+msgstr ""
+
+#: includes/AdminPanel.php:1182
+msgid "Minimum order quantity required"
+msgstr ""
+
+#: includes/AdminPanel.php:1188 includes/AdminPanel.php:1252
+#: includes/AdminPanel.php:1281
+msgid "Value"
+msgstr ""
+
+#: includes/AdminPanel.php:1189
+msgid "Enter value"
+msgstr ""
+
+#: includes/AdminPanel.php:1194
+msgid "Save Pricing Rule"
+msgstr ""
+
+#: includes/AdminPanel.php:1203
+msgid "Edit Pricing Rule"
+msgstr ""
+
+#: includes/AdminPanel.php:1223
+msgid "Discount Type"
+msgstr ""
+
+#: includes/AdminPanel.php:1233 includes/AdminPanel.php:1278
+#: includes/AdminPanel.php:1818 includes/AdminPanel.php:1852
+#: includes/AdminPanel.php:3158 includes/AdvancedFeatures.php:656
+#: includes/ProductManager.php:580
+msgid "Product"
+msgstr ""
+
+#: includes/AdminPanel.php:1254
+#, php-format
+msgid "Enter percentage (e.g., 20 for 20% discount) or fixed price"
+msgstr ""
+
+#: includes/AdminPanel.php:1258 includes/AdminPanel.php:1921
+msgid "Cancel"
+msgstr ""
+
+#: includes/AdminPanel.php:1259
+msgid "Update Rule"
+msgstr ""
+
+#: includes/AdminPanel.php:1269
+msgid "Current Pricing Rules"
+msgstr ""
+
+#: includes/AdminPanel.php:1272
+msgid "No pricing rules found. Add your first rule above."
+msgstr ""
+
+#: includes/AdminPanel.php:1289 includes/PricingManager.php:1231
+msgid "discount"
+msgstr ""
+
+#: includes/AdminPanel.php:1292
+msgid "All Products"
+msgstr ""
+
+#: includes/AdminPanel.php:1295
+msgid "Product #"
+msgstr ""
+
+#: includes/AdminPanel.php:1304
+msgid "Any"
+msgstr ""
+
+#: includes/AdminPanel.php:1307
+msgid "Delete this pricing rule?"
+msgstr ""
+
+#: includes/AdminPanel.php:1322
+msgid "How It Works"
+msgstr ""
+
+#: includes/AdminPanel.php:1324
+msgid "Simple Pricing Rules"
+msgstr ""
+
+#: includes/AdminPanel.php:1325
+msgid "Set different prices for different customer types:"
+msgstr ""
+
+#: includes/AdminPanel.php:1327
+msgid "Wholesale Customer:"
+msgstr ""
+
+#: includes/AdminPanel.php:1327
+#, php-format
+msgid "Usually gets 10-20% discount"
+msgstr ""
+
+#: includes/AdminPanel.php:1328
+msgid "Distributor:"
+msgstr ""
+
+#: includes/AdminPanel.php:1328
+#, php-format
+msgid "Usually gets 20-30% discount"
+msgstr ""
+
+#: includes/AdminPanel.php:1329
+msgid "Retailer:"
+msgstr ""
+
+#: includes/AdminPanel.php:1329
+#, php-format
+msgid "Usually gets 5-15% discount"
+msgstr ""
+
+#: includes/AdminPanel.php:1332
+msgid "Example Values"
+msgstr ""
+
+#: includes/AdminPanel.php:1334
+msgid "Percentage Discount:"
+msgstr ""
+
+#: includes/AdminPanel.php:1334
+#, php-format
+msgid "Enter -15 for 15% off"
+msgstr ""
+
+#: includes/AdminPanel.php:1335
+msgid "Fixed Price:"
+msgstr ""
+
+#: includes/AdminPanel.php:1335
+msgid "Enter 19.99 for exact price"
+msgstr ""
+
+#: includes/AdminPanel.php:1336
+msgid "Min Quantity:"
+msgstr ""
+
+#: includes/AdminPanel.php:1336
+msgid "Set minimum order amount"
+msgstr ""
+
+#: includes/AdminPanel.php:1350
+msgid "WooCommerce is required for pricing rules."
+msgstr ""
+
+#: includes/AdminPanel.php:1361
+msgid "You do not have permission to perform this action."
+msgstr ""
+
+#: includes/AdminPanel.php:1395
+msgid "Price cannot be zero for percentage discounts."
+msgstr ""
+
+#: includes/AdminPanel.php:1401
+msgid "Minimum quantity must be at least 1."
+msgstr ""
+
+#: includes/AdminPanel.php:1411
+msgid ""
+"Database table could not be created. Please check your database permissions."
+msgstr ""
+
+#. translators: %s is the database error message
+#: includes/AdminPanel.php:1456
+#, php-format
+msgid "Failed to save pricing rule. Database error: %s"
+msgstr ""
+
+#. translators: %s is the error message
+#: includes/AdminPanel.php:1468
+#, php-format
+msgid "Error saving pricing rule: %s"
+msgstr ""
+
+#: includes/AdminPanel.php:1520
+msgid "Email templates saved successfully!"
+msgstr ""
+
+#: includes/AdminPanel.php:1528
+msgid "Customize email notifications for B2B users and administrators."
+msgstr ""
+
+#: includes/AdminPanel.php:1537
+msgid "Email Template Management"
+msgstr ""
+
+#: includes/AdminPanel.php:1543
+msgid "User Approval Notification"
+msgstr ""
+
+#: includes/AdminPanel.php:1545 includes/AdminPanel.php:1565
+#: includes/AdminPanel.php:1583 includes/AdminPanel.php:1604
+#: includes/AdminPanel.php:1627
+msgid "Subject Line:"
+msgstr ""
+
+#: includes/AdminPanel.php:1546
+msgid "Your B2B Account Has Been Approved"
+msgstr ""
+
+#: includes/AdminPanel.php:1549 includes/AdminPanel.php:1569
+#: includes/AdminPanel.php:1587 includes/AdminPanel.php:1608
+#: includes/AdminPanel.php:1631 includes/AdvancedFeatures.php:561
+msgid "Message:"
+msgstr ""
+
+#: includes/AdminPanel.php:1558 includes/AdminPanel.php:1576
+#: includes/AdminPanel.php:1597 includes/AdminPanel.php:1620
+#: includes/AdminPanel.php:1642
+msgid "Available variables:"
+msgstr ""
+
+#: includes/AdminPanel.php:1563
+msgid "User Rejection Notification"
+msgstr ""
+
+#: includes/AdminPanel.php:1581
+msgid "Welcome Email for New B2B Users"
+msgstr ""
+
+#: includes/AdminPanel.php:1602
+msgid "Order Status Updates"
+msgstr ""
+
+#: includes/AdminPanel.php:1625
+msgid "Pricing Change Notifications"
+msgstr ""
+
+#: includes/AdminPanel.php:1648
+msgid "Save Email Templates"
+msgstr ""
+
+#: includes/AdminPanel.php:1664
+msgid "Quote Management"
+msgstr ""
+
+#: includes/AdminPanel.php:1664
+msgid "Quote management is available in B2B Commerce."
+msgstr ""
+
+#: includes/AdminPanel.php:1670 includes/AdminPanel.php:1721
+msgid "Upgrade to B2B Commerce"
+msgstr ""
+
+#: includes/AdminPanel.php:1671
+msgid "Get access to advanced quote management features:"
+msgstr ""
+
+#: includes/AdminPanel.php:1677
+msgid "Quote Request Management"
+msgstr ""
+
+#: includes/AdminPanel.php:1681
+msgid "Quote Approval/Rejection Workflow"
+msgstr ""
+
+#: includes/AdminPanel.php:1685
+msgid "Email Notifications for Quotes"
+msgstr ""
+
+#: includes/AdminPanel.php:1689
+msgid "Quote Status Tracking"
+msgstr ""
+
+#: includes/AdminPanel.php:1693
+msgid "Quote Analytics & Reporting"
+msgstr ""
+
+#: includes/AdminPanel.php:1700 includes/AdminPanel.php:1755
+msgid "Upgrade to Pro"
+msgstr ""
+
+#: includes/AdminPanel.php:1715 includes/AdminPanel.php:1847
+msgid "Product Inquiries"
+msgstr ""
+
+#: includes/AdminPanel.php:1715
+msgid "Product inquiries management is available in B2B Commerce."
+msgstr ""
+
+#: includes/AdminPanel.php:1722
+msgid "Get access to advanced product inquiry features:"
+msgstr ""
+
+#: includes/AdminPanel.php:1728
+msgid "Product Inquiry Management"
+msgstr ""
+
+#: includes/AdminPanel.php:1732
+msgid "Inquiry Response System"
+msgstr ""
+
+#: includes/AdminPanel.php:1736
+msgid "Email Notifications for Inquiries"
+msgstr ""
+
+#: includes/AdminPanel.php:1740
+msgid "Inquiry Status Tracking"
+msgstr ""
+
+#: includes/AdminPanel.php:1744
+msgid "Customer Communication History"
+msgstr ""
+
+#: includes/AdminPanel.php:1748
+msgid "Inquiry Analytics & Reporting"
+msgstr ""
+
+#: includes/AdminPanel.php:1785
+msgid "Quotes"
+msgstr ""
+
+#: includes/AdminPanel.php:1785
+msgid "Manage incoming quote requests."
+msgstr ""
+
+#. translators: %s is the quote status (approved, rejected, etc.)
+#: includes/AdminPanel.php:1792
+msgid "Success!"
+msgstr ""
+
+#. translators: %s is the quote status (approved, rejected, etc.)
+#: includes/AdminPanel.php:1792 includes/AdminPanel.php:2026
+#, php-format
+msgid "Quote has been %s."
+msgstr ""
+
+#: includes/AdminPanel.php:1816 includes/AdvancedFeatures.php:653
+msgid "No quote requests found."
+msgstr ""
+
+#: includes/AdminPanel.php:1818 includes/AdminPanel.php:1852
+#: includes/AdvancedFeatures.php:656 includes/Frontend.php:217
+msgid "Date"
+msgstr ""
+
+#: includes/AdminPanel.php:1818 includes/AdvancedFeatures.php:427
+msgid "Qty"
+msgstr ""
+
+#: includes/AdminPanel.php:1818 includes/AdminPanel.php:1852
+#: includes/UserManager.php:924
+msgid "Message"
+msgstr ""
+
+#: includes/AdminPanel.php:1818 includes/AdminPanel.php:1852
+#: includes/AdminPanel.php:2491 includes/AdvancedFeatures.php:656
+#: includes/Frontend.php:218
+msgid "Status"
+msgstr ""
+
+#: includes/AdminPanel.php:1823
+msgid "No email"
+msgstr ""
+
+#: includes/AdminPanel.php:1828
+msgid "Decline"
+msgstr ""
+
+#: includes/AdminPanel.php:1847
+msgid "Manage incoming product inquiries."
+msgstr ""
+
+#: includes/AdminPanel.php:1850
+msgid "No product inquiries found."
+msgstr ""
+
+#: includes/AdminPanel.php:1865
+msgid "Respond"
+msgstr ""
+
+#: includes/AdminPanel.php:1866 includes/AdminPanel.php:1869
+#: includes/AdminPanel.php:1907
+msgid "Close"
+msgstr ""
+
+#: includes/AdminPanel.php:1868 includes/AdminPanel.php:1871
+#: includes/AdminPanel.php:1905
+msgid "View Response"
+msgstr ""
+
+#: includes/AdminPanel.php:1872
+msgid "Closed"
+msgstr ""
+
+#: includes/AdminPanel.php:1888
+msgid "Respond to Inquiry"
+msgstr ""
+
+#: includes/AdminPanel.php:1894
+msgid "Your Response:"
+msgstr ""
+
+#: includes/AdminPanel.php:1895
+msgid ""
+"Note: Email notifications are disabled on localhost. Response will be saved "
+"but not sent via email."
+msgstr ""
+
+#: includes/AdminPanel.php:1896
+msgid "Save Response"
+msgstr ""
+
+#: includes/AdminPanel.php:1915
+msgid "Delete Inquiry"
+msgstr ""
+
+#: includes/AdminPanel.php:1916
+msgid ""
+"Are you sure you want to delete this inquiry? This action cannot be undone."
+msgstr ""
+
+#: includes/AdminPanel.php:1935 includes/AdminPanel.php:1988
+#: includes/AdminPanel.php:3108
+msgid "Unauthorized access."
+msgstr ""
+
+#: includes/AdminPanel.php:1947 includes/AdminPanel.php:2001
+#: includes/AdminPanel.php:3115
+msgid "Invalid request parameters."
+msgstr ""
+
+#: includes/AdminPanel.php:1956 includes/AdminPanel.php:2006
+#: includes/AdminPanel.php:3124
+msgid "Quote not found."
+msgstr ""
+
+#: includes/AdminPanel.php:1966 includes/AdminPanel.php:2016
+msgid "Failed to update quote status."
+msgstr ""
+
+#: includes/AdminPanel.php:1979 includes/AdminPanel.php:2032
+msgid "An error occurred while updating the quote."
+msgstr ""
+
+#: includes/AdminPanel.php:2270
+msgid "Revenue Analytics"
+msgstr ""
+
+#: includes/AdminPanel.php:2275
+msgid "All-time revenue from B2B orders"
+msgstr ""
+
+#. translators: %s is the month and year (e.g., "January 2024")
+#: includes/AdminPanel.php:2282
+#, php-format
+msgid "Revenue for %s"
+msgstr ""
+
+#: includes/AdminPanel.php:2285
+msgid "Average Order Value"
+msgstr ""
+
+#: includes/AdminPanel.php:2294 includes/Reporting.php:129
+#: includes/Reporting.php:238
+msgid "User Analytics"
+msgstr ""
+
+#: includes/AdminPanel.php:2310
+msgid "Approval Rate"
+msgstr ""
+
+#: includes/AdminPanel.php:2425
+msgid "Run various checks to ensure B2B Commerce is functioning correctly."
+msgstr ""
+
+#: includes/AdminPanel.php:2430
+msgid "System Status Overview"
+msgstr ""
+
+#: includes/AdminPanel.php:2433
+msgid "WooCommerce"
+msgstr ""
+
+#: includes/AdminPanel.php:2440
+msgid "Database"
+msgstr ""
+
+#: includes/AdminPanel.php:2447
+msgid "Database Tables"
+msgstr ""
+
+#: includes/AdminPanel.php:2461
+msgid "Permissions"
+msgstr ""
+
+#: includes/AdminPanel.php:2468
+msgid "User Roles"
+msgstr ""
+
+#: includes/AdminPanel.php:2475
+msgid "Plugin Version"
+msgstr ""
+
+#: includes/AdminPanel.php:2486
+msgid "Detailed Test Results"
+msgstr ""
+
+#: includes/AdminPanel.php:2490
+msgid "Component"
+msgstr ""
+
+#: includes/AdminPanel.php:2492
+msgid "Details"
+msgstr ""
+
+#: includes/AdminPanel.php:2516 includes/Frontend.php:80
+msgid "Quick Actions"
+msgstr ""
+
+#: includes/AdminPanel.php:2519
+msgid "Manage Users"
+msgstr ""
+
+#: includes/AdminPanel.php:2520
+msgid "Add New User"
+msgstr ""
+
+#: includes/AdminPanel.php:2521 includes/AdvancedFeatures.php:681
+msgid "B2B Pricing"
+msgstr ""
+
+#: includes/AdminPanel.php:2522
+msgid "Settings"
+msgstr ""
+
+#: includes/AdminPanel.php:2528
+msgid "Troubleshooting Guide"
+msgstr ""
+
+#: includes/AdminPanel.php:2530
+msgid "Common Issues & Solutions"
+msgstr ""
+
+#: includes/AdminPanel.php:2533
+msgid "WooCommerce Not Active"
+msgstr ""
+
+#: includes/AdminPanel.php:2534
+msgid "Solution: Install and activate WooCommerce plugin"
+msgstr ""
+
+#: includes/AdminPanel.php:2537
+msgid "Database Table Missing"
+msgstr ""
+
+#: includes/AdminPanel.php:2538
+msgid "Solution: Deactivate and reactivate the plugin"
+msgstr ""
+
+#: includes/AdminPanel.php:2541
+msgid "User Roles Not Created"
+msgstr ""
+
+#: includes/AdminPanel.php:2542
+msgid "Solution: Check plugin activation and permissions"
+msgstr ""
+
+#: includes/AdminPanel.php:2561
+msgid "Connected"
+msgstr ""
+
+#: includes/AdminPanel.php:2561
+msgid "Connection Failed"
+msgstr ""
+
+#: includes/AdminPanel.php:2568
+msgid "Active"
+msgstr ""
+
+#: includes/AdminPanel.php:2568
+msgid "Not Active"
+msgstr ""
+
+#: includes/AdminPanel.php:2575
+msgid "Working"
+msgstr ""
+
+#: includes/AdminPanel.php:2575
+msgid "Not Working"
+msgstr ""
+
+#: includes/AdminPanel.php:2582
+msgid "Writable"
+msgstr ""
+
+#: includes/AdminPanel.php:2582
+msgid "Not Writable"
+msgstr ""
+
+#: includes/AdminPanel.php:2590
+msgid "Exists"
+msgstr ""
+
+#: includes/AdminPanel.php:2590
+msgid "Missing"
+msgstr ""
+
+#: includes/AdminPanel.php:2604
+msgid "Configured"
+msgstr ""
+
+#: includes/AdminPanel.php:2604
+msgid "Missing Roles"
+msgstr ""
+
+#: includes/AdminPanel.php:2609
+msgid "Plugin Files"
+msgstr ""
+
+#: includes/AdminPanel.php:2611
+msgid "Main plugin file check"
+msgstr ""
+
+#: includes/AdminPanel.php:2613
+msgid "Admin Panel"
+msgstr ""
+
+#: includes/AdminPanel.php:2615
+msgid "Admin panel class loaded"
+msgstr ""
+
+#: includes/AdminPanel.php:2617
+msgid "CSS Files"
+msgstr ""
+
+#: includes/AdminPanel.php:2619
+msgid "Admin CSS files present"
+msgstr ""
+
+#: includes/AdminPanel.php:2621
+msgid "JS Files"
+msgstr ""
+
+#: includes/AdminPanel.php:2623
+msgid "Admin JavaScript files present"
+msgstr ""
+
+#: includes/AdminPanel.php:2625
+msgid "Database Permissions"
+msgstr ""
+
+#: includes/AdminPanel.php:2627
+msgid "Admin permissions check"
+msgstr ""
+
+#: includes/AdminPanel.php:2629
+msgid "AJAX Endpoints"
+msgstr ""
+
+#: includes/AdminPanel.php:2631
+msgid "AJAX handlers registered"
+msgstr ""
+
+#: includes/AdminPanel.php:2664 includes/ProductManager.php:675
+#: includes/UserManager.php:731
+msgid "File upload failed."
+msgstr ""
+
+#: includes/AdminPanel.php:2678
+msgid "Invalid import type."
+msgstr ""
+
+#: includes/AdminPanel.php:2692 includes/AdminPanel.php:2767
+#: includes/ProductManager.php:511 includes/ProductManager.php:620
+#: includes/ProductManager.php:683 includes/UserManager.php:504
+#: includes/UserManager.php:742
+msgid "Invalid file type. Only CSV and TXT files are allowed."
+msgstr ""
+
+#: includes/AdminPanel.php:2697 includes/AdminPanel.php:2772
+#: includes/ProductManager.php:621 includes/ProductManager.php:688
+#: includes/UserManager.php:510 includes/UserManager.php:747
+msgid "File too large. Maximum size is 5MB."
+msgstr ""
+
+#: includes/AdminPanel.php:2706 includes/AdminPanel.php:2781
+#: includes/ProductManager.php:530 includes/ProductManager.php:702
+#: includes/UserManager.php:522 includes/UserManager.php:763
+msgid "Invalid file MIME type. Only CSV and TXT files are allowed."
+msgstr ""
+
+#: includes/AdminPanel.php:2718 includes/AdminPanel.php:2793
+msgid "File does not exist."
+msgstr ""
+
+#: includes/AdminPanel.php:2723 includes/AdminPanel.php:2798
+#: includes/UserManager.php:777
+msgid "Cannot read file."
+msgstr ""
+
+#: includes/AdminPanel.php:2858
+msgid "Email is required"
+msgstr ""
+
+#: includes/AdminPanel.php:2921
+msgid "Registration settings saved."
+msgstr ""
+
+#: includes/AdminPanel.php:2924
+msgid "Configure user registration requirements and validation rules."
+msgstr ""
+
+#: includes/AdminPanel.php:2929
+msgid "Password Requirements"
+msgstr ""
+
+#: includes/AdminPanel.php:2932
+msgid "Minimum Password Length"
+msgstr ""
+
+#: includes/AdminPanel.php:2932
+msgid "Minimum number of characters required for new user passwords."
+msgstr ""
+
+#: includes/AdminPanel.php:2937
+msgid "Allow Existing Users with Short Passwords"
+msgstr ""
+
+#: includes/AdminPanel.php:2937
+msgid ""
+"Allow users who already exist with passwords shorter than the minimum length "
+"to register without changing their password."
+msgstr ""
+
+#: includes/AdminPanel.php:2943
+msgid "Save Settings"
+msgstr ""
+
+#: includes/AdminPanel.php:2965
+msgid "Bulk Import/Export"
+msgstr ""
+
+#: includes/AdminPanel.php:2966
+msgid "Export your B2B data to CSV format for backup or external processing."
+msgstr ""
+
+#: includes/AdminPanel.php:2969
+msgid "Export Data"
+msgstr ""
+
+#: includes/AdminPanel.php:2970
+msgid "Click any button below to export the corresponding data:"
+msgstr ""
+
+#: includes/AdminPanel.php:2972 includes/UserManager.php:421
+#: includes/UserManager.php:706 includes/UserManager.php:711
+msgid "Export Users"
+msgstr ""
+
+#: includes/AdminPanel.php:2973
+msgid "Exports all B2B users with their details"
+msgstr ""
+
+#: includes/AdminPanel.php:2974
+msgid "Export Pricing Rules"
+msgstr ""
+
+#: includes/AdminPanel.php:2975
+msgid "Exports all B2B pricing rules"
+msgstr ""
+
+#: includes/AdminPanel.php:2976
+msgid "Export Orders"
+msgstr ""
+
+#: includes/AdminPanel.php:2977
+msgid "Exports all WooCommerce orders (if any exist)"
+msgstr ""
+
+#: includes/AdminPanel.php:2980
+msgid "Note:"
+msgstr ""
+
+#: includes/AdminPanel.php:2980
+msgid ""
+"If no data exists for a particular export type, the CSV will contain a "
+"message indicating \"No data found\"."
+msgstr ""
+
+#: includes/AdminPanel.php:2985 includes/AdminPanel.php:3000
+msgid "Import Data"
+msgstr ""
+
+#: includes/AdminPanel.php:2989
+msgid "Select File Type:"
+msgstr ""
+
+#: includes/AdminPanel.php:2991
+msgid "Users"
+msgstr ""
+
+#: includes/AdminPanel.php:2996
+msgid "CSV File:"
+msgstr ""
+
+#: includes/AdminPanel.php:3006
+msgid "Template Downloads"
+msgstr ""
+
+#: includes/AdminPanel.php:3007
+msgid "Download CSV templates for importing data:"
+msgstr ""
+
+#: includes/AdminPanel.php:3008
+msgid "Users Template"
+msgstr ""
+
+#: includes/AdminPanel.php:3009
+msgid "Pricing Template"
+msgstr ""
+
+#: includes/AdminPanel.php:3136
+msgid "Failed to delete quote."
+msgstr ""
+
+#: includes/AdminPanel.php:3141
+msgid "Quote has been deleted successfully."
+msgstr ""
+
+#: includes/AdminPanel.php:3146
+msgid "An error occurred while deleting the quote."
+msgstr ""
+
+#. translators: %1$s is the product name, %2$s is the quote status (approved, rejected, etc.)
+#: includes/AdminPanel.php:3161
+#, php-format
+msgid "Your quote request for %1$s has been %2$s"
+msgstr ""
+
+#. translators: %1$s is product name, %2$d is quantity, %3$s is status, %4$s is product name again, %5$d is quantity again, %6$s is customer message, %7$s is status capitalized, %8$s is additional message, %9$s is site name
+#: includes/AdminPanel.php:3166
+#, php-format
+msgid ""
+"Dear Customer,\n"
+"\n"
+"Your quote request for %1$s (Quantity: %2$d) has been %3$s.\n"
+"\n"
+"Quote Details:\n"
+"- Product: %4$s\n"
+"- Quantity: %5$d\n"
+"- Your Message: %6$s\n"
+"- Status: %7$s\n"
+"\n"
+"%8$s\n"
+"\n"
+"Best regards,\n"
+"%9$s"
+msgstr ""
+
+#: includes/AdminPanel.php:3187
+msgid "We will contact you shortly with pricing information."
+msgstr ""
+
+#: includes/AdminPanel.php:3187
+msgid "We are unable to fulfill this request at this time."
+msgstr ""
+
+#: includes/AdvancedFeatures.php:58
+msgid "B2B Advanced Features"
+msgstr ""
+
+#: includes/AdvancedFeatures.php:61
+msgid "Credit Limit"
+msgstr ""
+
+#: includes/AdvancedFeatures.php:65
+msgid "Payment Terms"
+msgstr ""
+
+#: includes/AdvancedFeatures.php:66
+msgid "Net 30, Net 60, etc."
+msgstr ""
+
+#: includes/AdvancedFeatures.php:69
+msgid "Tax Exempt"
+msgstr ""
+
+#: includes/AdvancedFeatures.php:70
+msgid "Yes"
+msgstr ""
+
+#: includes/AdvancedFeatures.php:71
+msgid "Tax Exempt Number"
+msgstr ""
+
+#. translators: %1$s is the maximum order amount, %2$s is the current balance, %3$s is the remaining credit
+#: includes/AdvancedFeatures.php:105
+#, php-format
+msgid ""
+"Your order exceeds your credit limit. Maximum order amount: %1$s. Current "
+"balance: %2$s. Remaining credit: %3$s."
+msgstr ""
+
+#: includes/AdvancedFeatures.php:145 includes/AdvancedFeatures.php:423
+msgid "Payment Terms:"
+msgstr ""
+
+#: includes/AdvancedFeatures.php:315
+msgid "INV-"
+msgstr ""
+
+#: includes/AdvancedFeatures.php:406
+msgid "Invoice for Order #"
+msgstr ""
+
+#: includes/AdvancedFeatures.php:417 includes/Frontend.php:256
+msgid "Invoice"
+msgstr ""
+
+#: includes/AdvancedFeatures.php:418
+msgid "Invoice Number:"
+msgstr ""
+
+#: includes/AdvancedFeatures.php:419
+msgid "Date:"
+msgstr ""
+
+#: includes/AdvancedFeatures.php:420
+msgid "Due Date:"
+msgstr ""
+
+#: includes/AdvancedFeatures.php:421
+msgid "Customer:"
+msgstr ""
+
+#: includes/AdvancedFeatures.php:422
+msgid "Company:"
+msgstr ""
+
+#: includes/AdvancedFeatures.php:425 includes/Frontend.php:294
+msgid "Items"
+msgstr ""
+
+#: includes/AdvancedFeatures.php:427
+msgid "Item"
+msgstr ""
+
+#: includes/AdvancedFeatures.php:427 includes/Frontend.php:777
+#: includes/PricingManager.php:1136 includes/ProductManager.php:580
+msgid "Price"
+msgstr ""
+
+#: includes/AdvancedFeatures.php:427 includes/Frontend.php:219
+#: includes/ProductManager.php:580
+msgid "Total"
+msgstr ""
+
+#: includes/AdvancedFeatures.php:440
+msgid "Summary"
+msgstr ""
+
+#: includes/AdvancedFeatures.php:441
+msgid "Subtotal:"
+msgstr ""
+
+#: includes/AdvancedFeatures.php:442
+msgid "Tax:"
+msgstr ""
+
+#: includes/AdvancedFeatures.php:443
+msgid "Shipping:"
+msgstr ""
+
+#: includes/AdvancedFeatures.php:444
+msgid "Total:"
+msgstr ""
+
+#: includes/AdvancedFeatures.php:453
+msgid "WooCommerce is required for bulk order management."
+msgstr ""
+
+#: includes/AdvancedFeatures.php:511
+msgid ""
+"Quote functionality is not available in the free version. Please upgrade to "
+"B2B Commerce Pro."
+msgstr ""
+
+#: includes/AdvancedFeatures.php:524
+msgid "Please log in to submit inquiries"
+msgstr ""
+
+#: includes/AdvancedFeatures.php:534
+msgid "Invalid request data - Missing required fields"
+msgstr ""
+
+#: includes/AdvancedFeatures.php:540 includes/AdvancedFeatures.php:662
+msgid "Product not found"
+msgstr ""
+
+#: includes/AdvancedFeatures.php:560
+msgid "B2B Product Inquiry for "
+msgstr ""
+
+#: includes/AdvancedFeatures.php:561
+msgid "Product:"
+msgstr ""
+
+#: includes/AdvancedFeatures.php:561
+msgid "Email:"
+msgstr ""
+
+#: includes/AdvancedFeatures.php:564
+msgid "Inquiry submitted successfully"
+msgstr ""
+
+#: includes/AdvancedFeatures.php:582
+msgid "Login to see prices"
+msgstr ""
+
+#: includes/AdvancedFeatures.php:585
+msgid "Request a quote"
+msgstr ""
+
+#: includes/AdvancedFeatures.php:634
+msgid "Checkout is disabled. Please request a quote."
+msgstr ""
+
+#: includes/AdvancedFeatures.php:647
+msgid "B2B Advanced Reports"
+msgstr ""
+
+#: includes/AdvancedFeatures.php:649
+msgid "Quote Requests"
+msgstr ""
+
+#: includes/AdvancedFeatures.php:656 includes/Frontend.php:776
+#: includes/PricingManager.php:1136 includes/ProductManager.php:434
+#: includes/ProductManager.php:460 includes/ProductManager.php:580
+#: includes/ProductManager.php:585
+msgid "Quantity"
+msgstr ""
+
+#. translators: %s is the currency symbol
+#: includes/AdvancedFeatures.php:708
+#, php-format
+msgid "Regular Price (%s)"
+msgstr ""
+
+#. translators: %s is the role display name
+#: includes/AdvancedFeatures.php:711
+#, php-format
+msgid "Regular price for %s customers"
+msgstr ""
+
+#. translators: %s is the currency symbol
+#: includes/AdvancedFeatures.php:721
+#, php-format
+msgid "Sale Price (%s)"
+msgstr ""
+
+#. translators: %s is the role display name
+#: includes/AdvancedFeatures.php:724
+#, php-format
+msgid "Sale price for %s customers"
+msgstr ""
+
+#: includes/AdvancedFeatures.php:731 includes/PricingManager.php:1134
+msgid "Tiered Pricing"
+msgstr ""
+
+#: includes/AdvancedFeatures.php:741 includes/AdvancedFeatures.php:941
+msgid "Enter percentage (e.g., 5.55 for 5.55%)"
+msgstr ""
+
+#: includes/AdvancedFeatures.php:741 includes/AdvancedFeatures.php:940
+msgid "Enter price (e.g., 25.00)"
+msgstr ""
+
+#: includes/AdvancedFeatures.php:742 includes/AdvancedFeatures.php:942
+#, php-format
+msgid "Enter discount percentage (e.g., 5.55 for 5.55% off)"
+msgstr ""
+
+#: includes/AdvancedFeatures.php:742
+msgid "Enter fixed price (e.g., 25.00)"
+msgstr ""
+
+#: includes/AdvancedFeatures.php:757 includes/AdvancedFeatures.php:931
+msgid "Min Qty"
+msgstr ""
+
+#: includes/AdvancedFeatures.php:757 includes/AdvancedFeatures.php:932
+msgid "Minimum quantity for this tier"
+msgstr ""
+
+#: includes/AdvancedFeatures.php:762 includes/AdvancedFeatures.php:935
+msgid "Choose pricing type"
+msgstr ""
+
+#: includes/AdvancedFeatures.php:764 includes/AdvancedFeatures.php:937
+msgid "Percentage"
+msgstr ""
+
+#: includes/AdvancedFeatures.php:766 includes/AdvancedFeatures.php:939
+msgid "Remove this tier"
+msgstr ""
+
+#: includes/AdvancedFeatures.php:766 includes/AdvancedFeatures.php:938
+#: includes/ProductManager.php:588
+msgid "Remove"
+msgstr ""
+
+#: includes/AdvancedFeatures.php:772
+msgid "Add Tier"
+msgstr ""
+
+#: includes/AdvancedFeatures.php:933
+msgid "Price/Percentage"
+msgstr ""
+
+#: includes/AdvancedFeatures.php:934
+msgid "Enter price (e.g., 25.00) or percentage (e.g., 5.55)"
+msgstr ""
+
+#: includes/AdvancedFeatures.php:943
+msgid "You have unsaved B2B pricing changes. Are you sure you want to leave?"
+msgstr ""
+
+#: includes/Frontend.php:20
+msgid "Please log in to access your B2B dashboard."
+msgstr ""
+
+#: includes/Frontend.php:45
+msgid "Welcome to your B2B Dashboard"
+msgstr ""
+
+#: includes/Frontend.php:49 includes/Reporting.php:677
+msgid "Orders"
+msgstr ""
+
+#: includes/Frontend.php:53
+msgid "Total Spent"
+msgstr ""
+
+#: includes/Frontend.php:81
+msgid "Access your most important features"
+msgstr ""
+
+#: includes/Frontend.php:91
+msgid "Shop Products"
+msgstr ""
+
+#: includes/Frontend.php:92
+msgid "Browse our catalog"
+msgstr ""
+
+#: includes/Frontend.php:108
+msgid "View Cart"
+msgstr ""
+
+#: includes/Frontend.php:109
+msgid "Check your items"
+msgstr ""
+
+#: includes/Frontend.php:125
+msgid "Order History"
+msgstr ""
+
+#: includes/Frontend.php:126
+msgid "View past orders"
+msgstr ""
+
+#: includes/Frontend.php:143
+msgid "Manage your profile"
+msgstr ""
+
+#: includes/Frontend.php:181
+msgid "Wishlist"
+msgstr ""
+
+#: includes/Frontend.php:199
+msgid "WooCommerce is required for order history."
+msgstr ""
+
+#: includes/Frontend.php:207 includes/Frontend.php:723
+msgid "📦"
+msgstr ""
+
+#: includes/Frontend.php:208
+msgid "No Orders Yet"
+msgstr ""
+
+#: includes/Frontend.php:209
+msgid ""
+"You haven't placed any orders yet. Start shopping to see your order history "
+"here."
+msgstr ""
+
+#: includes/Frontend.php:210
+msgid "Start Shopping"
+msgstr ""
+
+#: includes/Frontend.php:216
+msgid "Order"
+msgstr ""
+
+#: includes/Frontend.php:231 includes/Frontend.php:350
+#: includes/Frontend.php:703
+msgid "✅"
+msgstr ""
+
+#: includes/Frontend.php:234
+msgid "⏳"
+msgstr ""
+
+#: includes/Frontend.php:237
+msgid "⏸️"
+msgstr ""
+
+#. translators: %s is the error message
+#: includes/Frontend.php:240 includes/Frontend.php:537
+#: includes/Frontend.php:541 includes/Frontend.php:546
+#: includes/Frontend.php:659 includes/Frontend.php:671
+#: includes/Frontend.php:677 includes/Frontend.php:692
+#: includes/Frontend.php:707
+msgid "❌"
+msgstr ""
+
+#: includes/Frontend.php:243 includes/Frontend.php:769
+msgid "📋"
+msgstr ""
+
+#: includes/Frontend.php:275
+msgid "WooCommerce is required for invoice functionality."
+msgstr ""
+
+#. translators: %s is the order ID number
+#: includes/Frontend.php:289
+#, php-format
+msgid "Invoice for Order #%s"
+msgstr ""
+
+#. translators: %s is the order date
+#: includes/Frontend.php:291
+#, php-format
+msgid "Date: %s"
+msgstr ""
+
+#. translators: %s is the order total amount
+#: includes/Frontend.php:293
+#, php-format
+msgid "Total: %s"
+msgstr ""
+
+#: includes/Frontend.php:317
+msgid "Enter your company name"
+msgstr ""
+
+#: includes/Frontend.php:323 includes/Frontend.php:473
+#: includes/UserManager.php:224
+msgid "Business Type"
+msgstr ""
+
+#: includes/Frontend.php:324
+msgid "e.g., Wholesale, Retail, Distributor"
+msgstr ""
+
+#: includes/Frontend.php:330 includes/UserManager.php:229
+msgid "Tax ID"
+msgstr ""
+
+#: includes/Frontend.php:331
+msgid "Enter your tax identification number"
+msgstr ""
+
+#: includes/Frontend.php:336
+msgid "Update Account"
+msgstr ""
+
+#: includes/Frontend.php:351
+msgid "Account information updated successfully!"
+msgstr ""
+
+#: includes/Frontend.php:366
+msgid "No wishlist plugin detected."
+msgstr ""
+
+#. translators: %s is the logout link HTML
+#: includes/Frontend.php:374
+#, php-format
+msgid "You are already logged in. %s to register a new account."
+msgstr ""
+
+#: includes/Frontend.php:374
+msgid "Logout"
+msgstr ""
+
+#: includes/Frontend.php:404
+msgid "B2B Account Registration"
+msgstr ""
+
+#: includes/Frontend.php:405
+msgid ""
+"Register for a B2B account to access wholesale pricing and bulk ordering."
+msgstr ""
+
+#. translators: %d is the minimum password length
+#: includes/Frontend.php:442
+#, php-format
+msgid ""
+"Minimum %d characters for new accounts. Existing users can use their current "
+"password."
+msgstr ""
+
+#: includes/Frontend.php:447
+msgid "Confirm Password"
+msgstr ""
+
+#: includes/Frontend.php:458
+msgid "First Name"
+msgstr ""
+
+#: includes/Frontend.php:462
+msgid "Last Name"
+msgstr ""
+
+#: includes/Frontend.php:475
+msgid "Select Business Type"
+msgstr ""
+
+#: includes/Frontend.php:476
+msgid "B2B"
+msgstr ""
+
+#: includes/Frontend.php:478
+msgid "Retail"
+msgstr ""
+
+#: includes/Frontend.php:480
+msgid "Manufacturer"
+msgstr ""
+
+#: includes/Frontend.php:481
+msgid "Other"
+msgstr ""
+
+#: includes/Frontend.php:488
+msgid "Tax ID / VAT Number"
+msgstr ""
+
+#: includes/Frontend.php:492
+msgid "Account Type"
+msgstr ""
+
+#: includes/Frontend.php:494
+msgid "Select Account Type"
+msgstr ""
+
+#: includes/Frontend.php:504
+msgid "Phone Number"
+msgstr ""
+
+#: includes/Frontend.php:509
+msgid "Business Address"
+msgstr ""
+
+#. translators: %1$s is the opening link tag for Terms and Conditions, %2$s is the closing link tag, %3$s is the opening link tag for Privacy Policy, %4$s is the closing link tag
+#: includes/Frontend.php:518
+#, php-format
+msgid "I agree to the %1$sTerms and Conditions%2$s and %3$sPrivacy Policy%4$s"
+msgstr ""
+
+#: includes/Frontend.php:523
+msgid "Register B2B Account"
+msgstr ""
+
+#: includes/Frontend.php:537
+msgid ""
+"Registration form disabled to prevent duplicates. Please use AJAX "
+"registration."
+msgstr ""
+
+#: includes/Frontend.php:671
+msgid "Registration failed:"
+msgstr ""
+
+#: includes/Frontend.php:692
+#, php-format
+msgid "Failed to update user profile: %s"
+msgstr ""
+
+#: includes/Frontend.php:707
+#, php-format
+msgid "Registration failed: %s"
+msgstr ""
+
+#: includes/Frontend.php:714
+msgid "Please log in to access bulk ordering."
+msgstr ""
+
+#: includes/Frontend.php:725
+msgid "Bulk Order Management"
+msgstr ""
+
+#: includes/Frontend.php:726
+msgid "Add multiple products to your cart quickly and efficiently"
+msgstr ""
+
+#: includes/Frontend.php:732
+msgid "Products"
+msgstr ""
+
+#: includes/Frontend.php:736
+msgid "Total Qty"
+msgstr ""
+
+#: includes/Frontend.php:746
+msgid "📄"
+msgstr ""
+
+#: includes/Frontend.php:747
+msgid "Import from CSV"
+msgstr ""
+
+#: includes/Frontend.php:752
+msgid ""
+"Upload a CSV file with product SKUs and quantities to add multiple products "
+"at once."
+msgstr ""
+
+#: includes/Frontend.php:753
+msgid "📥"
+msgstr ""
+
+#: includes/Frontend.php:753
+msgid "Download CSV Template"
+msgstr ""
+
+#: includes/Frontend.php:758
+msgid "📁"
+msgstr ""
+
+#: includes/Frontend.php:759 includes/Frontend.php:868
+msgid "Choose CSV File"
+msgstr ""
+
+#: includes/Frontend.php:770
+msgid "Loaded Products"
+msgstr ""
+
+#: includes/Frontend.php:775 includes/ProductManager.php:580
+msgid "SKU"
+msgstr ""
+
+#: includes/Frontend.php:789
+msgid "📊"
+msgstr ""
+
+#: includes/Frontend.php:790 includes/ProductManager.php:594
+msgid "Order Summary"
+msgstr ""
+
+#: includes/Frontend.php:795
+msgid "Total Products:"
+msgstr ""
+
+#: includes/Frontend.php:799
+msgid "Total Quantity:"
+msgstr ""
+
+#: includes/Frontend.php:803
+msgid "Estimated Total:"
+msgstr ""
+
+#: includes/Frontend.php:810
+msgid "🛒"
+msgstr ""
+
+#: includes/Frontend.php:811 includes/Frontend.php:867
+msgid "Add All to Cart"
+msgstr ""
+
+#: includes/Frontend.php:814
+msgid "Clear All"
+msgstr ""
+
+#: includes/Frontend.php:863
+msgid "No products loaded. Please upload a CSV file first."
+msgstr ""
+
+#: includes/Frontend.php:864
+msgid "Adding to Cart..."
+msgstr ""
+
+#: includes/Frontend.php:865
+msgid "Successfully added"
+msgstr ""
+
+#: includes/Frontend.php:866
+msgid "products to cart!"
+msgstr ""
+
+#: includes/Frontend.php:869
+msgid "All products cleared!"
+msgstr ""
+
+#: includes/Frontend.php:870
+msgid "Processing file..."
+msgstr ""
+
+#: includes/Frontend.php:871
+msgid "Successfully loaded"
+msgstr ""
+
+#: includes/Frontend.php:872
+msgid "products!"
+msgstr ""
+
+#: includes/Frontend.php:873
+msgid "No valid products found in CSV file"
+msgstr ""
+
+#: includes/Frontend.php:874
+msgid "Error processing CSV file:"
+msgstr ""
+
+#: includes/Frontend.php:875
+msgid "Error reading CSV file"
+msgstr ""
+
+#: includes/Frontend.php:876
+msgid "CSV template downloaded successfully!"
+msgstr ""
+
+#: includes/Frontend.php:877
+msgid "☰ Menu"
+msgstr ""
+
+#: includes/Init.php:42
+msgid ""
+"WooCommerce is required for this plugin to work properly. Please install and "
+"activate WooCommerce."
+msgstr ""
+
+#: includes/Init.php:81
+msgid "B2B Commerce Error:"
+msgstr ""
+
+#: includes/PricingManager.php:145
+msgid ""
+"Could not create the pricing rules table. Please check your database "
+"permissions or contact your host."
+msgstr ""
+
+#: includes/PricingManager.php:560 includes/PricingManager.php:1166
+msgid "off"
+msgstr ""
+
+#: includes/PricingManager.php:1136
+msgid "Savings"
+msgstr ""
+
+#: includes/PricingManager.php:1168
+msgid "more"
+msgstr ""
+
+#: includes/PricingManager.php:1170
+msgid "Same price"
+msgstr ""
+
+#: includes/PricingManager.php:1226
+msgid "Your Pricing"
+msgstr ""
+
+#: includes/PricingManager.php:1233
+msgid "per unit"
+msgstr ""
+
+#: includes/PricingManager.php:1258
+msgid "Your Special Price"
+msgstr ""
+
+#: includes/PricingManager.php:1282
+msgid "Regional Pricing"
+msgstr ""
+
+#. translators: %1$s is the country/region name, %2$s is the formatted price
+#: includes/PricingManager.php:1284
+#, php-format
+msgid "Price for %1$s: %2$s"
+msgstr ""
+
+#: includes/PricingManager.php:1304
+msgid "Limited Time Offer"
+msgstr ""
+
+#. translators: %s is the formatted special price
+#: includes/PricingManager.php:1306
+#, php-format
+msgid "Special price: %s"
+msgstr ""
+
+#. translators: %s is the end date for the offer
+#: includes/PricingManager.php:1308
+#, php-format
+msgid "Valid until: %s"
+msgstr ""
+
+#: includes/ProductManager.php:55
+msgid "Restrict visibility"
+msgstr ""
+
+#: includes/ProductManager.php:57
+msgid "Enable to limit who can see/purchase this product."
+msgstr ""
+
+#: includes/ProductManager.php:63
+msgid "Visible to Roles"
+msgstr ""
+
+#: includes/ProductManager.php:69
+msgid "Choose roles allowed to see this product."
+msgstr ""
+
+#: includes/ProductManager.php:72
+msgid "Visible to Groups"
+msgstr ""
+
+#: includes/ProductManager.php:83
+msgid "Choose groups (taxonomy: b2b_user_group)."
+msgstr ""
+
+#: includes/ProductManager.php:88
+msgid "Wholesale Only"
+msgstr ""
+
+#: includes/ProductManager.php:89
+msgid "Only visible to wholesale users."
+msgstr ""
+
+#: includes/ProductManager.php:97
+msgid "Show Quote/Inquiry Buttons"
+msgstr ""
+
+#: includes/ProductManager.php:98
+msgid ""
+"Show \"Request Quote\" and \"Product Inquiry\" buttons for B2B customers."
+msgstr ""
+
+#: includes/ProductManager.php:238
+msgid "Choose roles..."
+msgstr ""
+
+#: includes/ProductManager.php:239
+msgid "Choose groups..."
+msgstr ""
+
+#: includes/ProductManager.php:240
+msgid "Roles:"
+msgstr ""
+
+#: includes/ProductManager.php:241
+msgid "Groups:"
+msgstr ""
+
+#: includes/ProductManager.php:242
+msgid "No restrictions"
+msgstr ""
+
+#: includes/ProductManager.php:250
+msgid "This product is not available for your account."
+msgstr ""
+
+#: includes/ProductManager.php:262 includes/ProductManager.php:288
+msgid "has been removed from your cart because it can no longer be purchased"
+msgstr ""
+
+#: includes/ProductManager.php:282
+msgid ""
+"Some items were removed from your cart because they are not purchasable for "
+"your account."
+msgstr ""
+
+#: includes/ProductManager.php:382
+msgid "Allowed Roles (comma separated)"
+msgstr ""
+
+#: includes/ProductManager.php:386
+msgid "Allowed Groups (comma separated IDs)"
+msgstr ""
+
+#: includes/ProductManager.php:398
+msgid "Allowed Roles"
+msgstr ""
+
+#: includes/ProductManager.php:402
+msgid "Allowed Groups"
+msgstr ""
+
+#: includes/ProductManager.php:430
+msgid "Bulk Order"
+msgstr ""
+
+#: includes/ProductManager.php:433 includes/ProductManager.php:459
+#: includes/ProductManager.php:583
+msgid "Search product by name or SKU"
+msgstr ""
+
+#: includes/ProductManager.php:437
+msgid "Add Another Product"
+msgstr ""
+
+#: includes/ProductManager.php:439
+msgid "Or Import from CSV"
+msgstr ""
+
+#: includes/ProductManager.php:442 includes/ProductManager.php:600
+msgid "Add to Cart"
+msgstr ""
+
+#: includes/ProductManager.php:516
+msgid "File too large. Maximum size is 2MB."
+msgstr ""
+
+#: includes/ProductManager.php:522 includes/ProductManager.php:694
+#: includes/UserManager.php:447
+msgid "Invalid file upload."
+msgstr ""
+
+#: includes/ProductManager.php:543 includes/ProductManager.php:715
+msgid "Cannot read CSV file."
+msgstr ""
+
+#: includes/ProductManager.php:568
+msgid "Bulk Order System"
+msgstr ""
+
+#: includes/ProductManager.php:575
+msgid "Add Products to Order"
+msgstr ""
+
+#: includes/ProductManager.php:576
+msgid "Add Product"
+msgstr ""
+
+#: includes/ProductManager.php:580
+msgid "Action"
+msgstr ""
+
+#: includes/ProductManager.php:595
+msgid "Total Items:"
+msgstr ""
+
+#: includes/ProductManager.php:596
+msgid "Total Amount:"
+msgstr ""
+
+#: includes/ProductManager.php:601
+msgid "Print Order"
+msgstr ""
+
+#: includes/ProductManager.php:616
+msgid "Sample Product"
+msgstr ""
+
+#: includes/ProductManager.php:617
+msgid "Product description"
+msgstr ""
+
+#: includes/ProductManager.php:618
+msgid "Short description"
+msgstr ""
+
+#: includes/ProductManager.php:619
+msgid "products_template.csv"
+msgstr ""
+
+#: includes/ProductManager.php:622
+msgid "File selected"
+msgstr ""
+
+#: includes/ProductManager.php:646
+msgid "CSV Product Import"
+msgstr ""
+
+#: includes/ProductManager.php:648 includes/ProductManager.php:656
+msgid "Import Products"
+msgstr ""
+
+#: includes/ProductManager.php:649
+msgid "Import products from CSV file."
+msgstr ""
+
+#: includes/ProductManager.php:649 includes/UserManager.php:716
+msgid "Download template"
+msgstr ""
+
+#: includes/ProductManager.php:654
+msgid "Update existing products"
+msgstr ""
+
+#: includes/ProductManager.php:655
+msgid "Publish products immediately"
+msgstr ""
+
+#: includes/ProductManager.php:659 includes/ProductManager.php:664
+msgid "Export Products"
+msgstr ""
+
+#: includes/ProductManager.php:660
+msgid "Export all products to CSV format."
+msgstr ""
+
+#. translators: %1$d is the row number, %2$s is the error message
+#: includes/ProductManager.php:740 includes/UserManager.php:803
+#, php-format
+msgid "Row %1$d: %2$s"
+msgstr ""
+
+#. translators: %1$d is the number of imported products, %2$d is the number of updated products
+#: includes/ProductManager.php:745
+#, php-format
+msgid "Imported %1$d new products and updated %2$d existing products."
+msgstr ""
+
+#: includes/ProductManager.php:747 includes/UserManager.php:810
+msgid "Errors:"
+msgstr ""
+
+#. translators: %s is the product SKU
+#: includes/ProductManager.php:763
+#, php-format
+msgid "Product with SKU %s already exists"
+msgstr ""
+
+#. translators: %s is the product search term
+#: includes/ProductManager.php:859
+#, php-format
+msgid "Product not found: %s"
+msgstr ""
+
+#. translators: %s is the product SKU
+#: includes/ProductManager.php:866
+#, php-format
+msgid "Product with SKU %s not found"
+msgstr ""
+
+#. translators: %s is the product SKU
+#: includes/ProductManager.php:873
+#, php-format
+msgid "Cannot load product: %s"
+msgstr ""
+
+#. translators: %s is the product name
+#: includes/ProductManager.php:880
+#, php-format
+msgid "You don't have permission to order: %s"
+msgstr ""
+
+#. translators: %s is the product name
+#: includes/ProductManager.php:890
+#, php-format
+msgid "Failed to add to cart: %s"
+msgstr ""
+
+#. translators: %d is the number of products added to cart
+#: includes/ProductManager.php:896
+#, php-format
+msgid "Added %d products to cart successfully."
+msgstr ""
+
+#: includes/Reporting.php:77
+msgid "Invalid report type"
+msgstr ""
+
+#: includes/Reporting.php:82
+msgid "Report generated successfully"
+msgstr ""
+
+#: includes/Reporting.php:121
+msgid "B2B Analytics & Reports"
+msgstr ""
+
+#: includes/Reporting.php:122
+msgid "Comprehensive analytics and reporting for your B2B operations."
+msgstr ""
+
+#: includes/Reporting.php:128 includes/Reporting.php:201
+msgid "Sales Analytics"
+msgstr ""
+
+#: includes/Reporting.php:130
+msgid "Performance"
+msgstr ""
+
+#: includes/Reporting.php:131 includes/Reporting.php:314
+msgid "Reports"
+msgstr ""
+
+#: includes/Reporting.php:176
+msgid "Active Users"
+msgstr ""
+
+#: includes/Reporting.php:181
+msgid "Avg Order Value"
+msgstr ""
+
+#: includes/Reporting.php:205 includes/Reporting.php:332
+msgid "Date Range:"
+msgstr ""
+
+#: includes/Reporting.php:207 includes/Reporting.php:334
+msgid "Last 7 days"
+msgstr ""
+
+#: includes/Reporting.php:208 includes/Reporting.php:335
+msgid "Last 30 days"
+msgstr ""
+
+#: includes/Reporting.php:209 includes/Reporting.php:336
+msgid "Last 90 days"
+msgstr ""
+
+#: includes/Reporting.php:210 includes/Reporting.php:337
+msgid "Last year"
+msgstr ""
+
+#: includes/Reporting.php:212
+msgid "Update"
+msgstr ""
+
+#: includes/Reporting.php:218
+msgid "Revenue by Customer Type"
+msgstr ""
+
+#: includes/Reporting.php:223
+msgid "Top Products"
+msgstr ""
+
+#: includes/Reporting.php:228
+msgid "Sales Trend"
+msgstr ""
+
+#: includes/Reporting.php:248
+msgid "Total Users"
+msgstr ""
+
+#: includes/Reporting.php:253
+msgid "New Users (This Month)"
+msgstr ""
+
+#: includes/Reporting.php:258
+msgid "Active Users (This Month)"
+msgstr ""
+
+#: includes/Reporting.php:263
+msgid "Conversion Rate"
+msgstr ""
+
+#: includes/Reporting.php:270
+msgid "User Activity Over Time"
+msgstr ""
+
+#: includes/Reporting.php:279
+msgid "Performance Metrics"
+msgstr ""
+
+#: includes/Reporting.php:289
+msgid "Avg Response Time"
+msgstr ""
+
+#: includes/Reporting.php:290
+msgid "hours"
+msgstr ""
+
+#: includes/Reporting.php:294
+msgid "Order Fulfillment Rate"
+msgstr ""
+
+#: includes/Reporting.php:299
+msgid "Customer Satisfaction"
+msgstr ""
+
+#: includes/Reporting.php:304
+msgid "Repeat Customer Rate"
+msgstr ""
+
+#: includes/Reporting.php:317
+msgid "Generate Reports"
+msgstr ""
+
+#: includes/Reporting.php:323
+msgid "Report Type:"
+msgstr ""
+
+#: includes/Reporting.php:325
+msgid "Select Report"
+msgstr ""
+
+#: includes/Reporting.php:326
+msgid "Sales Summary"
+msgstr ""
+
+#: includes/Reporting.php:327
+msgid "Customer Analysis"
+msgstr ""
+
+#: includes/Reporting.php:328
+msgid "Product Performance"
+msgstr ""
+
+#: includes/Reporting.php:329
+msgid "Revenue Analysis"
+msgstr ""
+
+#: includes/Reporting.php:340
+msgid "Format:"
+msgstr ""
+
+#: includes/Reporting.php:342
+msgid "CSV"
+msgstr ""
+
+#: includes/Reporting.php:343
+msgid "PDF"
+msgstr ""
+
+#: includes/Reporting.php:344
+msgid "Excel"
+msgstr ""
+
+#: includes/Reporting.php:347
+msgid "Generate Report"
+msgstr ""
+
+#: includes/Reporting.php:670
+msgid "Jan"
+msgstr ""
+
+#: includes/Reporting.php:671
+msgid "Feb"
+msgstr ""
+
+#: includes/Reporting.php:672
+msgid "Mar"
+msgstr ""
+
+#: includes/Reporting.php:673
+msgid "Apr"
+msgstr ""
+
+#: includes/Reporting.php:674
+msgid "May"
+msgstr ""
+
+#: includes/Reporting.php:675
+msgid "Jun"
+msgstr ""
+
+#: includes/Reporting.php:676
+msgid "Revenue"
+msgstr ""
+
+#: includes/UserManager.php:120 includes/UserManager.php:141
+#: includes/UserManager.php:645
+msgid "Customer Groups"
+msgstr ""
+
+#: includes/UserManager.php:121 includes/UserManager.php:381
+msgid "Customer Group"
+msgstr ""
+
+#: includes/UserManager.php:122 includes/UserManager.php:628
+#: includes/UserManager.php:647
+msgid "Add New Group"
+msgstr ""
+
+#: includes/UserManager.php:123 includes/UserManager.php:628
+msgid "Edit Group"
+msgstr ""
+
+#: includes/UserManager.php:124
+msgid "Search Groups"
+msgstr ""
+
+#: includes/UserManager.php:125
+msgid "No groups found"
+msgstr ""
+
+#: includes/UserManager.php:126
+msgid "No groups found in trash"
+msgstr ""
+
+#: includes/UserManager.php:153
+msgid "Group saved successfully!"
+msgstr ""
+
+#: includes/UserManager.php:156
+msgid "Group deleted successfully!"
+msgstr ""
+
+#: includes/UserManager.php:192
+msgid "Group name is required."
+msgstr ""
+
+#: includes/UserManager.php:234
+msgid "Register as"
+msgstr ""
+
+#: includes/UserManager.php:292
+msgid "B2B Approvals"
+msgstr ""
+
+#: includes/UserManager.php:302
+msgid "B2B User Approvals"
+msgstr ""
+
+#: includes/UserManager.php:304
+msgid "No pending users."
+msgstr ""
+
+#: includes/UserManager.php:343
+msgid "Congratulations! Your account has been approved."
+msgstr ""
+
+#: includes/UserManager.php:368
+msgid "Your B2B Account Rejected"
+msgstr ""
+
+#: includes/UserManager.php:368
+msgid "Sorry, your account has been rejected."
+msgstr ""
+
+#: includes/UserManager.php:384
+msgid "Group"
+msgstr ""
+
+#: includes/UserManager.php:387
+msgid "None"
+msgstr ""
+
+#: includes/UserManager.php:413
+msgid "Import/Export Users"
+msgstr ""
+
+#: includes/UserManager.php:418
+msgid "Bulk User Import/Export"
+msgstr ""
+
+#: includes/UserManager.php:422
+msgid "Export CSV"
+msgstr ""
+
+#: includes/UserManager.php:426 includes/UserManager.php:715
+#: includes/UserManager.php:721
+msgid "Import Users"
+msgstr ""
+
+#: includes/UserManager.php:428
+msgid "Import CSV"
+msgstr ""
+
+#: includes/UserManager.php:453
+msgid "Invalid file name."
+msgstr ""
+
+#: includes/UserManager.php:497
+msgid "File not found or not readable."
+msgstr ""
+
+#: includes/UserManager.php:516 includes/UserManager.php:757
+msgid "Cannot determine file type."
+msgstr ""
+
+#: includes/UserManager.php:583
+msgid "Users imported successfully."
+msgstr ""
+
+#: includes/UserManager.php:634 includes/UserManager.php:649
+msgid "Group Name"
+msgstr ""
+
+#: includes/UserManager.php:635 includes/UserManager.php:649
+msgid "Description"
+msgstr ""
+
+#: includes/UserManager.php:637
+msgid "Save Group"
+msgstr ""
+
+#: includes/UserManager.php:649
+msgid "Members"
+msgstr ""
+
+#: includes/UserManager.php:657
+msgid "members"
+msgstr ""
+
+#: includes/UserManager.php:661
+msgid "Delete this group?"
+msgstr ""
+
+#: includes/UserManager.php:676
+msgid "Failed to delete group."
+msgstr ""
+
+#: includes/UserManager.php:703
+msgid "Bulk Import/Export Users"
+msgstr ""
+
+#: includes/UserManager.php:707
+msgid "Export all B2B users to CSV format."
+msgstr ""
+
+#: includes/UserManager.php:716
+msgid "Import users from CSV file."
+msgstr ""
+
+#: includes/UserManager.php:720
+msgid "Send welcome email to new users"
+msgstr ""
+
+#: includes/UserManager.php:737 includes/UserManager.php:752
+msgid "Invalid file."
+msgstr ""
+
+#. translators: %d is the number of users imported
+#: includes/UserManager.php:808
+#, php-format
+msgid "Imported %d users successfully."
+msgstr ""
+
+#: includes/UserManager.php:820
+msgid "Username and email are required."
+msgstr ""
+
+#: includes/UserManager.php:827
+msgid "Invalid username or email."
+msgstr ""
+
+#. translators: %s is the username that already exists
+#: includes/UserManager.php:832
+#, php-format
+msgid "User already exists: %s"
+msgstr ""
+
+#: includes/UserManager.php:915
+msgid "Edit Email Template"
+msgstr ""
+
+#: includes/UserManager.php:915
+msgid "Add Email Template"
+msgstr ""
+
+#: includes/UserManager.php:922 includes/UserManager.php:955
+msgid "Template Name"
+msgstr ""
+
+#: includes/UserManager.php:923 includes/UserManager.php:955
+msgid "Subject"
+msgstr ""
+
+#: includes/UserManager.php:925 includes/UserManager.php:955
+msgid "Trigger"
+msgstr ""
+
+#: includes/UserManager.php:926
+msgid "User Approved"
+msgstr ""
+
+#: includes/UserManager.php:927
+msgid "User Rejected"
+msgstr ""
+
+#: includes/UserManager.php:928
+msgid "Welcome Email"
+msgstr ""
+
+#: includes/UserManager.php:929
+msgid "Order Confirmation"
+msgstr ""
+
+#: includes/UserManager.php:933
+msgid "Save Template"
+msgstr ""
+
+#: includes/UserManager.php:949
+msgid "Add New Template"
+msgstr ""
+
+#: includes/UserManager.php:952
+msgid "No email templates found."
+msgstr ""
+
+#: includes/UserManager.php:966
+msgid "Test"
+msgstr ""
+
+#: includes/UserManager.php:986
+msgid "Template not found."
+msgstr ""
+
+#: includes/UserManager.php:1022
+msgid "Welcome to "
+msgstr ""
+
+#: includes/UserManager.php:1023
+msgid ""
+"Hello {user_name},\n"
+"\n"
+"Welcome to our B2B platform! Your account has been created successfully.\n"
+"\n"
+"Best regards,\n"
+msgstr ""
+
+#: includes/email-config.php:39
+msgid "Response to your inquiry about {product_name}"
+msgstr ""
+
+#: includes/email-config.php:44
+msgid ""
+"Dear Customer,\n"
+"\n"
+msgstr ""
+
+#: includes/email-config.php:45
+msgid ""
+"Thank you for your inquiry about {product_name}.\n"
+"\n"
+msgstr ""
+
+#: includes/email-config.php:46
+msgid ""
+"Our response:\n"
+"{admin_response}\n"
+"\n"
+msgstr ""
+
+#: includes/email-config.php:47
+msgid ""
+"Best regards,\n"
+"{site_name}"
+msgstr ""
+
+#. Plugin URI of the plugin/theme
+msgid "https://softivus.com/wp/demo/store"
+msgstr ""
+
+#. Description of the plugin/theme
+msgid ""
+"Free WooCommerce B2B & Wholesale Plugin with user management, pricing, and "
+"product control. Upgrade to B2B Commerce for quotes, product inquiries, and "
+"bulk calculator features."
+msgstr ""
+
+#. Author of the plugin/theme
+msgid "Softivus"
+msgstr ""
+
+#. Author URI of the plugin/theme
+msgid "https://profiles.wordpress.org/softivus/"
+msgstr ""
